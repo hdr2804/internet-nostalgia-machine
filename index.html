@@ -488,7 +488,7 @@ function ac(){ if(!actx){ const AC=window.AudioContext||window.webkitAudioContex
 function beep(f=880,d=0.07,type="square",v=0.15,when=0){ if(muted) return; const c=ac(); if(!c) return; const t=c.currentTime+when; const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.001,t+d); o.connect(g); g.connect(master); o.start(t); o.stop(t+d+0.02); }
 function noiseBurst(d=0.35,v=0.12,when=0){ if(muted) return; const c=ac(); if(!c) return; const t=c.currentTime+when; const len=Math.floor(c.sampleRate*d); const buf=c.createBuffer(1,len,c.sampleRate); const ch=buf.getChannelData(0); for(let i=0;i<len;i++) ch[i]=(Math.random()*2-1)*(1-i/len); const src=c.createBufferSource(); src.buffer=buf; const g=c.createGain(); g.gain.value=v; const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1800; src.connect(f); f.connect(g); g.connect(master); src.start(t); }
 function fanfare(){ [523,659,784,1046].forEach((f,i)=>beep(f,0.16,"square",0.15,i*0.11)); }
-function toast(msg,ms=2800){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",ms); }
+function toast(msg,ms=2800){ const t=$("#toast"); t.textContent=msg; const pip=$("#pip"); t.style.bottom=(pip.classList.contains("on")&&$("#view-era").classList.contains("on"))?(104+pip.offsetHeight+10)+"px":""; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",ms); }
 function confetti(){ const bits=["🎉","✨","⭐","🕰️","📸","💾","🎊"]; for(let i=0;i<26;i++){ const s=document.createElement("span"); s.className="confetti"; s.textContent=pick(bits); s.style.left=(Math.random()*96)+"vw"; s.style.top=(-4-Math.random()*8)+"vh"; s.style.animationDuration=(1.4+Math.random()*1.6)+"s"; s.style.animationDelay=(Math.random()*0.35)+"s"; document.body.appendChild(s); setTimeout(()=>s.remove(),3800); } }
 
 /* ---------------- PASSPORT ---------------- */
@@ -522,7 +522,7 @@ $("#shareBtn").addEventListener("click",()=>{
 
 /* ---------------- PIP THE BUDDY ---------------- */
 let pipTimer=null;
-function pipSay(text,sticky){ const p=$("#pip"); if(!started) return; p.classList.add("on"); $("#pipBubble").textContent=text; clearTimeout(pipTimer); if(!sticky) pipTimer=setTimeout(()=>p.classList.remove("on"),7000); }
+function pipSay(text,sticky){ const p=$("#pip"); if(!started||!$("#view-era").classList.contains("on")) return; p.classList.add("on"); $("#pipBubble").textContent=text; const t=$("#toast"); if(t.style.display==="block") t.style.bottom=(104+p.offsetHeight+10)+"px"; clearTimeout(pipTimer); if(!sticky) pipTimer=setTimeout(()=>p.classList.remove("on"),7000); }
 $("#pipFace").addEventListener("click",()=>{ beep(1180,0.05,"sine",0.1);
   if(!stamps.has(era)) pipSay("📎 Mission check: "+MISSIONS[era].text);
   else pipSay(pick(["📎 "+era+" is stamped. The dial at the bottom takes you anywhere.","📎 Facts collected so far: "+factsSeen.size+" of 29. The Archives hold the rest.","📎 Pics or it didn't happen. That's the whole business model."]));
@@ -539,7 +539,7 @@ function showView(name){
 $("#brand").addEventListener("click",()=>{ closeSheet(); showView("home"); });
 $("#footAbout").addEventListener("click",e=>{ e.preventDefault(); openSheet("about"); });
 $("#howBtn").addEventListener("click",()=>{ introStep=0; renderIntro(); $("#introModal").classList.add("on"); });
-$("#muteBtn").addEventListener("click",()=>{ muted=!muted; $("#muteBtn").textContent=muted?"🔇":"🔊"; if(master) master.gain.value=muted?0:0.5; if(muted&&typeof stopTrack==="function") stopTrack(); toast(muted?"🔇 Sound off":"🔊 Sound on"); });
+$("#muteBtn").addEventListener("click",()=>{ muted=!muted; $("#muteBtn").textContent=muted?"🔇":"🔊"; if(master) master.gain.value=muted?0:0.5; toast(muted?"🔇 Sound off":"🔊 Sound on"); });
 
 /* ---------------- HOME DIAL ---------------- */
 function buildDial(){
@@ -592,6 +592,7 @@ function startTravel(){
 }
 
 /* ---------------- ERA SWITCHING ---------------- */
+let greetSeq=0;
 function setEra(y,animate){
   era=y; document.body.dataset.era=y;
   $$(".eraName").forEach(el=>el.textContent=y);
@@ -602,8 +603,8 @@ function setEra(y,animate){
     if(animate){ const v=$("#vhs"); $("#vhsText").textContent="⏪ REWINDING TO "+y+"…"; v.classList.remove("on"); void v.offsetWidth; v.classList.add("on"); noiseBurst(0.4,0.07); setTimeout(()=>v.classList.remove("on"),600); }
     beep(740,0.06); beep(990,0.09,"square",0.13,0.08);
     toast("🕰️ Welcome to the internet of "+y);
-    setTimeout(()=>pipSay("📎 "+pick(PIP_QUIPS[y])),650);
-    if(chatStarted) setTimeout(()=>botSay(pick(ERA_GREET[y]),true),900);
+    setTimeout(()=>{ if(era===y) pipSay("📎 "+pick(PIP_QUIPS[y])); },650);
+    if(chatStarted){ const gs=++greetSeq; setTimeout(()=>{ if(gs===greetSeq&&era===y) botSay(pick(ERA_GREET[y]),true); },900); }
     maybeAutoFact(y);
   }
 }
@@ -626,6 +627,7 @@ function openSheet(name){
   $("#sheetWrap").classList.add("on");
   $$(".sheet").forEach(s=>s.classList.remove("on"));
   const sh=$("#sheet-"+name); if(sh) sh.classList.add("on");
+  if(typeof vidTimer!=="undefined"&&vidTimer){ clearInterval(vidTimer); vidTimer=null; const vb=document.querySelector('#pageFrame button[onclick*="vidPlay"]'); if(vb) vb.textContent="▶ PLAY"; }
   if(name==="chat"&&!chatStarted) startChat();
   if(name==="player"&&typeof drawVizIdle==="function") drawVizIdle();
   beep(600,0.04,"square",0.08);
@@ -649,11 +651,11 @@ function renderFactChips(){
   list.forEach((f,i)=>{ const key=era+"-"+i; const b=document.createElement("button"); b.className="fchip"+(factsSeen.has(key)?" got":""); b.textContent=(factsSeen.has(key)?"✅ ":"📜 ")+f[0]; b.onclick=()=>openFact(era,i); $("#factChips").appendChild(b); });
   $("#factCount").textContent=factsSeen.size+"/29 COLLECTED";
 }
-let autoFactDone=new Set();
-function maybeAutoFact(y){ if(autoFactDone.has(y)) return; autoFactDone.add(y); const key=y+"-0"; if(factsSeen.has(key)) return; let tries=0;
-  const attempt=()=>{ if(era!==y||!$("#view-era").classList.contains("on")) return;
-    if($("#sheetWrap").classList.contains("on")||document.querySelector(".modalWrap.on")){ if(++tries<=5) setTimeout(attempt,1500); return; }
-    openFact(y,0,true); };
+let autoFactDone=new Set(), autoFactPending=new Set();
+function maybeAutoFact(y){ if(autoFactDone.has(y)||autoFactPending.has(y)) return; const key=y+"-0"; if(factsSeen.has(key)){ autoFactDone.add(y); return; } autoFactPending.add(y); let tries=0;
+  const attempt=()=>{ if(era!==y||!$("#view-era").classList.contains("on")){ autoFactPending.delete(y); return; }
+    if($("#sheetWrap").classList.contains("on")||document.querySelector(".modalWrap.on")){ if(++tries<=24) setTimeout(attempt,1500); else { autoFactPending.delete(y); autoFactDone.add(y); } return; }
+    autoFactPending.delete(y); autoFactDone.add(y); openFact(y,0,true); };
   setTimeout(attempt,1600); }
 function openFact(y,i,auto){
   const f=FACTS[y][i]; const key=y+"-"+i; const isNew=!factsSeen.has(key);
@@ -703,6 +705,7 @@ const FACTS={
  ["2020","TikTok is the most-downloaded app on Earth in 2020 — the For You feed rewires pop culture around 60-second videos.","https://en.wikipedia.org/wiki/TikTok"],
  ["Apr 2020","Zoom's daily meeting participants rocket from 10 million (Dec 2019) to 300 million as lockdowns move work, school and birthdays onto video calls.","https://en.wikipedia.org/wiki/Zoom_(software)"],
  ["Sep 2020","Among Us — released quietly in 2018 — explodes to hundreds of millions of players. Everything is suddenly 'sus'.","https://en.wikipedia.org/wiki/Among_Us"],
+ ["Oct 20, 2020","A US congresswoman streams Among Us on Twitch to encourage voting — around 435,000 people watch live, one of the platform's biggest individual streams to that point. Politics is content now.","https://en.wikipedia.org/wiki/Among_Us"],
  ["2020","Quarantine internet: sourdough starters, Animal Crossing islands, and livestreamed everything. The web becomes the outside.","https://en.wikipedia.org/wiki/Impact_of_the_COVID-19_pandemic_on_the_Internet"]]
 };
 factTotal=Object.values(FACTS).reduce((n,a)=>n+a.length,0);
@@ -716,7 +719,7 @@ function renderFacts(){
 <script>
 /* ---------------- BROWSER PAGES ---------------- */
 const URLS={"1995":"http://www.geocities.com/SiliconValley/1995/index.html","1999":"http://www.geocities.com/Area51/Dungeon/1999/DRAGONLAIR.html","2003":"http://forumz.example.net/viewthread.php?id=4203","2007":"http://www.youtube.com/watch?v=nostalgia2007","2012":"http://www.friendbook.com/feed","2020":"http://www.tokfeed.app/foryou"};
-let visits=1042; try{ visits=parseInt(localStorage.getItem("nos_visits")||"1042",10)+1; localStorage.setItem("nos_visits",String(visits)); }catch(e){}
+let visits=1042; try{ const pv=parseInt(localStorage.getItem("nos_visits")||"",10); visits=(isNaN(pv)?1042:pv)+1; localStorage.setItem("nos_visits",String(visits)); }catch(e){}
 function counterHTML(){ return '<span class="counter">'+String(visits).padStart(6,"0").split("").map(d=>"<span>"+d+"</span>").join("")+"</span>"; }
 function ring(cur){ const i=ERAS.indexOf(cur); const prev=ERAS[(i+ERAS.length-1)%ERAS.length], next=ERAS[(i+1)%ERAS.length];
  return '<div class="ring"><b>🔗 The Nostalgia WebRing:</b><button onclick="setEra(\''+prev+'\',true)">« '+prev+'</button><button onclick="setEra(\''+pick(ERAS.filter(e=>e!==cur))+'\',true)">🎲 random era</button><button onclick="setEra(\''+next+'\',true)">'+next+' »</button><span style="font-size:12px">the webring IS the time machine</span></div>'; }
@@ -815,12 +818,18 @@ function chatAdd(cls,who,text){ const log=$("#chatLog"); const d=document.create
 function chatSys(t){ const log=$("#chatLog"); const d=document.createElement("div"); d.className="sys"; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; }
 function botSay(text,sys){ if(sys) chatSys("— "+BUDDIES[era]+" has entered the "+era+" chat —"); chatAdd("bot",BUDDIES[era],text); beep(1150,0.06,"sine",0.1); beep(1560,0.07,"sine",0.1,0.07); }
 function startChat(){ chatStarted=true; setBuddy(era); chatSys("📟 Connected via 56k modem. Standard messaging rates (and parental suspicion) apply."); setTimeout(()=>botSay(pick(ERA_GREET[era])),500); }
-function botReply(userText){ if(botBusy) return; botBusy=true; const tr=$("#typingRow"); tr.textContent=BUDDIES[era]+" is typing…"; let reply=null; for(const [re,arr] of BOT_RULES){ if(re.test(userText)){ reply=pick(arr); break; } } if(!reply) reply=pick(BOT_FALLBACK);
- setTimeout(()=>{ tr.textContent=""; botBusy=false; botSay(reply); },900+Math.random()*900); }
+let botQueue=[];
+function pumpBotQueue(){ if(botBusy||!botQueue.length) return; const item=botQueue.shift();
+ if(item.typing){ botBusy=true; const tr=$("#typingRow"); tr.textContent=BUDDIES[era]+" is typing…";
+  setTimeout(()=>{ tr.textContent=""; botBusy=false; botSay(item.text); pumpBotQueue(); },item.delay);
+ } else { botSay(item.text); pumpBotQueue(); } }
+function queueBot(text,typing,delay){ botQueue.push({text:text,typing:!!typing,delay:delay||0}); pumpBotQueue(); }
+function botReply(userText){ let reply=null; for(const [re,arr] of BOT_RULES){ if(re.test(userText)){ reply=pick(arr); break; } } if(!reply) reply=pick(BOT_FALLBACK);
+ queueBot(reply,true,900+Math.random()*900); }
 function sendChat(){ const inp=$("#chatInput"); const v=inp.value.trim(); if(!v) return; inp.value=""; chatAdd("me","You",v); beep(880,0.05,"sine",0.09); botReply(v); }
 $("#chatSend").addEventListener("click",sendChat);
 $("#chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); });
-$("#nudgeBtn").addEventListener("click",()=>{ const w=$("#sheet-chat"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake"); noiseBurst(0.25,0.16); chatSys("⚡ You sent a nudge!"); if(era==="1999") earnStamp("1999"); setTimeout(()=>botSay(pick(["HEY. rude. effective, but rude.","⚡⚡⚡ my whole WINDOW shook. this is the future of communication","a nudge?? in this decade?? iconic behaviour tbh"])),700); });
+$("#nudgeBtn").addEventListener("click",()=>{ const w=$("#sheet-chat"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake"); noiseBurst(0.25,0.16); chatSys("⚡ You sent a nudge!"); if(era==="1999") earnStamp("1999"); queueBot(pick(["HEY. rude. effective, but rude.","⚡⚡⚡ my whole WINDOW shook. this is the future of communication","a nudge?? in this decade?? iconic behaviour tbh"]),false); });
 
 /* ---------------- GUESTBOOK ---------------- */
 const GB_SEED=[
@@ -832,7 +841,7 @@ const GB_SEED=[
  ["sus_astronaut","the guestbook was the imposter all along 📮","Oct 2020"],
  ["ur_mom_1998","whoever keeps tying up the phone line with this 'internet' — dinner is at six","Mar 1998"],
  ["xX_webmaster_Xx","i have viewed the source. i have seen things you people wouldn't believe","Jan 2000"]];
-let gbEntries=[]; try{ gbEntries=JSON.parse(localStorage.getItem("nos_guestbook")||"null")||GB_SEED.slice(); }catch(e){ gbEntries=GB_SEED.slice(); }
+let gbEntries=[]; try{ const gp=JSON.parse(localStorage.getItem("nos_guestbook")||"null"); gbEntries=(Array.isArray(gp)?gp.filter(e=>Array.isArray(e)&&e.length>=3):GB_SEED.slice()); }catch(e){ gbEntries=GB_SEED.slice(); }
 function renderGB(){ const g=$("#gbList"); g.innerHTML=gbEntries.map(e=>'<div class="gbEntry"><b>'+esc(e[0])+'</b> <span class="when">· '+esc(e[2])+'</span><br>'+esc(e[1])+'</div>').join(""); g.scrollTop=g.scrollHeight; }
 $("#gbForm").addEventListener("submit",e=>{ e.preventDefault(); const n=$("#gbName").value.trim()||"anonymous_surfer"; const m=$("#gbMsg").value.trim(); if(!m){ toast("✍️ Write something first — future historians are watching."); return; } const when=new Date().toLocaleDateString(undefined,{month:"short",year:"numeric"}); gbEntries.push([n,m,when]); try{ localStorage.setItem("nos_guestbook",JSON.stringify(gbEntries)); }catch(err){} $("#gbMsg").value=""; renderGB(); beep(660,0.06); beep(990,0.08,"square",0.12,0.07); toast("📖 Signed! Your words are now part of internet history."); if(era==="1995") earnStamp("1995"); });
 renderGB();
@@ -877,13 +886,15 @@ function snDraw(){ sctx.fillStyle="#9db56a"; sctx.fillRect(0,0,288,288); sctx.st
 }
 function snPlaceFood(){ while(true){ const f={x:Math.floor(Math.random()*SC),y:Math.floor(Math.random()*SC)}; if(!snSnake.some(p=>p.x===f.x&&p.y===f.y)){ snFood=f; return; } } }
 function snStep(){ snDir=snNext; const head={x:snSnake[0].x+snDir.x,y:snSnake[0].y+snDir.y};
- if(head.x<0||head.y<0||head.x>=SC||head.y>=SC||snSnake.some(p=>p.x===head.x&&p.y===head.y)){ gameOverSnake(); return; }
+ const eats=snFood&&head.x===snFood.x&&head.y===snFood.y;
+ const body=eats?snSnake:snSnake.slice(0,-1);
+ if(head.x<0||head.y<0||head.x>=SC||head.y>=SC||body.some(p=>p.x===head.x&&p.y===head.y)){ gameOverSnake(); return; }
  snSnake.unshift(head);
- if(snFood&&head.x===snFood.x&&head.y===snFood.y){ snScore+=10; $("#snScore").textContent=snScore; beep(1200,0.05,"square",0.12); snPlaceFood(); } else snSnake.pop();
+ if(eats){ snScore+=10; $("#snScore").textContent=snScore; beep(1200,0.05,"square",0.12); snPlaceFood(); } else snSnake.pop();
  if(era==="2003"&&(snScore>=20||Date.now()-snRunStart>=10000)) earnStamp("2003");
  snDraw(); }
-function gameOverSnake(){ stopSnake(); beep(220,0.25,"sawtooth",0.14); if(snScore>snBest){ snBest=snScore; $("#snBest").textContent=snBest; try{ localStorage.setItem("nos_snake_best",String(snBest)); }catch(e){} toast("🐍 NEW BEST: "+snBest+"! Pics or it didn't happen — screenshot it."); } else toast("🐍 Game over — score "+snScore+". The snake believes in you."); $("#snakeStart").textContent="↻ PLAY AGAIN"; }
-function stopSnake(){ if(snTimer){ clearInterval(snTimer); snTimer=null; } }
+function gameOverSnake(){ if(era==="2003"&&snSnake&&(snScore>=20||Date.now()-snRunStart>=10000)) earnStamp("2003"); stopSnake(); beep(220,0.25,"sawtooth",0.14); if(snScore>snBest){ snBest=snScore; $("#snBest").textContent=snBest; try{ localStorage.setItem("nos_snake_best",String(snBest)); }catch(e){} toast("🐍 NEW BEST: "+snBest+"! Pics or it didn't happen — screenshot it."); } else toast("🐍 Game over — score "+snScore+". The snake believes in you."); $("#snakeStart").textContent="↻ PLAY AGAIN"; }
+function stopSnake(){ if(snTimer){ clearInterval(snTimer); snTimer=null; } const sb=$("#snakeStart"); if(sb&&sb.textContent.indexOf("RUNNING")>=0) sb.textContent="▶ START GAME"; }
 function startSnake(){ stopSnake(); snSnake=[{x:6,y:6},{x:5,y:6},{x:4,y:6}]; snDir={x:1,y:0}; snNext={x:1,y:0}; snScore=0; $("#snScore").textContent="0"; snRunStart=Date.now(); snPlaceFood(); snDraw(); snTimer=setInterval(snStep,130); $("#snakeStart").textContent="⏸ RUNNING… (tap to stop)"; beep(880,0.06); }
 $("#snakeStart").addEventListener("click",()=>{ if(snTimer){ stopSnake(); $("#snakeStart").textContent="▶ START GAME"; } else startSnake(); });
 function snSetDir(x,y){ if(!snTimer) return; if(snDir.x===-x&&snDir.y===-y) return; snNext={x,y}; }
