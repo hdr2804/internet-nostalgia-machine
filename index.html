@@ -58,7 +58,19 @@ button{ font-family:inherit; }
 #view-home{ color:#fff; text-align:center; padding:26px 16px 40px; background:radial-gradient(900px 420px at 50% -60px,rgba(255,183,3,.22),transparent 70%); }
 #view-home h1{ font-size:clamp(34px,8.5vw,58px); margin:4px 0 2px; letter-spacing:1px; text-shadow:0 4px 0 rgba(0,0,0,.35); }
 #view-home .tag{ font-size:clamp(15px,4vw,19px); opacity:.95; margin:0 auto 6px; max-width:560px; line-height:1.45; }
-#view-home .sub2{ font-size:13.5px; opacity:.8; margin-bottom:20px; }
+#view-home .sub2{ font-size:13.5px; opacity:.8; margin-bottom:12px; }
+.eracard .mb{ display:inline-block; margin-top:8px; font-size:11px; font-weight:bold; letter-spacing:.06em; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.35); padding:3px 9px; border-radius:999px; }
+#factPill{ display:inline-block; margin:0 auto 20px; font-family:inherit; font-size:13.5px; font-weight:bold; color:#fff; background:rgba(255,255,255,.1); border:2px solid rgba(255,217,74,.65); padding:9px 18px; border-radius:999px; cursor:pointer; }
+#factPill:active{ transform:scale(.96); }
+#trip{ max-width:560px; margin:4px auto 20px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.2); border-radius:16px; padding:13px 15px 11px; text-align:left; }
+#trip .trip-h{ font-size:12.5px; font-weight:bold; letter-spacing:.12em; text-align:center; margin-bottom:9px; opacity:.9; }
+.trow{ display:flex; align-items:center; gap:10px; padding:6px 4px; border-top:1px dashed rgba(255,255,255,.16); font-size:14px; }
+.trow .tyr{ font-weight:bold; flex:none; width:42px; }
+.trow .tic{ font-size:18px; flex:none; }
+.trow .ttx{ flex:1; line-height:1.35; opacity:.92; }
+.trow .tck{ flex:none; width:24px; height:24px; border-radius:50%; border:2px dashed rgba(255,255,255,.45); color:transparent; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:bold; }
+.trow.done .tck{ border:2px solid var(--amber); background:var(--amber); color:#3a2500; transform:rotate(-8deg); }
+.trow.done .ttx{ opacity:.65; }
 #dialWrap{ margin:10px auto 20px; max-width:100%; }
 #dial{ display:flex; gap:12px; overflow-x:auto; padding:14px 10px 18px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
 #dial::-webkit-scrollbar{ display:none; }
@@ -262,10 +274,15 @@ button{ font-family:inherit; }
     <div style="font-size:15px;letter-spacing:3px;opacity:.85">✦ THE INTERNET TIME MACHINE ✦</div>
     <h1>🕰️ NOSTALGIA OS</h1>
     <p class="tag">One machine. <b>Six eras of internet history.</b> Pick a year, play its toy, collect its stamp.</p>
-    <p class="sub2">Real working stuff inside: era websites, a chat buddy, chiptunes, Snake, a guestbook — and 29 true facts, each with its source.</p>
+    <p class="sub2">Real working stuff inside: era websites, a chat buddy, chiptunes, Snake, a guestbook.</p>
+    <button id="factPill" title="Open the Fact Archives">📜 29 dated facts · 🔗 each linked to its Wikipedia source</button>
     <div id="dialWrap">
       <div style="font-size:12.5px;font-weight:bold;letter-spacing:.12em;opacity:.85">— PICK YOUR ERA —</div>
       <div id="dial"></div>
+    </div>
+    <div id="trip">
+      <div class="trip-h">🧳 YOUR TRIP — SIX MISSIONS, SIX STAMPS</div>
+      <div id="tripRows"></div>
     </div>
     <button class="bigcta" id="startBtn2">▶ START TIME TRAVEL</button>
     <div id="howto">
@@ -497,6 +514,7 @@ function renderPassport(){
   $("#pcount").textContent=stamps.size+"/6";
   $$("#dial .eracard").forEach(c=>c.classList.toggle("gotstamp",stamps.has(c.dataset.era)));
   $$("#dialRow .dbtn").forEach(b=>b.classList.toggle("gotstamp",stamps.has(b.dataset.era)));
+  $$("#tripRows .trow").forEach(r=>r.classList.toggle("done",stamps.has(r.dataset.era)));
   renderMission();
 }
 function earnStamp(y){
@@ -545,7 +563,7 @@ $("#muteBtn").addEventListener("click",()=>{ muted=!muted; $("#muteBtn").textCon
 function buildDial(){
   const d=$("#dial"); d.innerHTML="";
   ERAS.forEach(y=>{ const b=document.createElement("button"); b.className="eracard"+(y===selectedEra?" sel":"")+(stamps.has(y)?" gotstamp":""); b.dataset.era=y;
-    b.innerHTML='<span class="st">🛂</span><span class="em">'+ERA_EMO[y]+'</span><span class="yr">'+y+'</span><span class="tg">'+ERA_TAG[y]+'</span>';
+    b.innerHTML='<span class="st">🛂</span><span class="em">'+ERA_EMO[y]+'</span><span class="yr">'+y+'</span><span class="tg">'+ERA_TAG[y]+'</span><span class="mb">'+MISSIONS[y].icon+' MISSION</span>';
     b.onclick=()=>{ selectedEra=y; $$("#dial .eracard").forEach(c=>c.classList.toggle("sel",c.dataset.era===y)); beep(700,0.05); };
     d.appendChild(b); });
   const r=$("#dialRow"); r.innerHTML="";
@@ -554,6 +572,10 @@ function buildDial(){
     b.onclick=()=>{ if(y!==era) setEra(y,true); };
     r.appendChild(b); });
 }
+function buildTrip(){
+  $("#tripRows").innerHTML=ERAS.map(y=>'<div class="trow'+(stamps.has(y)?" done":"")+'" data-era="'+y+'"><span class="tyr">'+y+'</span><span class="tic">'+MISSIONS[y].icon+'</span><span class="ttx">'+MISSIONS[y].text+'</span><span class="tck">✓</span></div>').join("");
+}
+$("#factPill").addEventListener("click",()=>openSheet("facts"));
 $("#startBtn2").addEventListener("click",()=>{ ac(); startTravel(); });
 
 /* ---------------- DIAL-UP ---------------- */
@@ -903,7 +925,7 @@ $$("#dpad button").forEach(b=>b.addEventListener("pointerdown",e=>{ e.preventDef
 snDraw();
 
 /* ---------------- INIT ---------------- */
-buildDial(); renderPassport(); renderPage(era); renderFactChips(); renderFacts(); setBuddy(era);
+buildDial(); buildTrip(); renderPassport(); renderPage(era); renderFactChips(); renderFacts(); setBuddy(era);
 const _q=new URLSearchParams(location.search);
 if(_q.get("stage")==="era"){
   started=true; introSeen=true;
