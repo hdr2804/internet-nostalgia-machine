@@ -4,235 +4,346 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>NOSTALGIA OS — The Internet Time Machine · poidh #1585</title>
-<meta name="description" content="A working retro operating system in your browser. Boot up, dial in, and surf the web of 1995, 1999, 2003, 2007, 2012 and 2020 — chat with an era bot, play Snake, spin chiptunes, sign the guestbook. Built for poidh bounty #1585.">
+<meta name="description" content="A guided time-travel adventure through six eras of internet history (1995 → 2020). Pick an era, play its toy, collect all 6 Nostalgia Passport stamps: working era websites, a chat buddy, chiptunes, Snake, a guestbook and 29 sourced facts. Built for poidh bounty #1585.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="NOSTALGIA OS — The Internet Time Machine">
-<meta property="og:description" content="Boot a retro OS in your browser and surf six eras of internet history: 1995 → 2020. Working browser, chat bot, chiptune player, Snake and guestbook. A poidh #1585 time machine.">
+<meta property="og:description" content="One machine, six eras, six stamps to collect. Surf the web of 1995 → 2020, beat each era's mission and fill your Nostalgia Passport. A poidh #1585 time machine.">
 <meta property="og:url" content="https://hdr2804.github.io/internet-nostalgia-machine/">
 <meta property="og:image" content="https://hdr2804.github.io/internet-nostalgia-machine/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NOSTALGIA OS — The Internet Time Machine">
-<meta name="twitter:description" content="A working retro OS in your browser. Dial in and surf 1995 → 2020. Built for poidh bounty #1585.">
+<meta name="twitter:description" content="Pick an era. Play its toy. Collect the stamp. 1995 → 2020 in one machine. Built for poidh bounty #1585.">
 <meta name="twitter:image" content="https://hdr2804.github.io/internet-nostalgia-machine/og.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕰️</text></svg>">
 <style>
-:root{
-  --ink:#14141f;
-}
+:root{ --ink:#14141f; --paper:#fff8e7; --amber:#ffb703; --red:#e63946; }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%;overflow:hidden}
-body{
-  font-family:Tahoma,Verdana,"Segoe UI",sans-serif;
-  color:var(--ink);
-  user-select:none;
-  -webkit-user-select:none;
+html,body{margin:0;padding:0}
+body{ font-family:Tahoma,Verdana,"Segoe UI",system-ui,sans-serif; color:var(--ink); background:#0d0d17; -webkit-user-select:none; user-select:none; }
+/* ---------- ERA THEMES (swapped via body[data-era]) ---------- */
+body[data-era="1995"]{--wall:linear-gradient(135deg,#008080,#005f5f);--chrome:#c0c0c0;--chrome2:#dfdfdf;--titlebar:linear-gradient(90deg,#000080,#1084d0);--titleink:#fff;--accent:#000080;--winfont:Tahoma,Verdana,sans-serif;--radius:4px;--shadow:6px 6px 0 rgba(0,0,0,.35);}
+body[data-era="1999"]{--wall:radial-gradient(circle at 30% 20%,#3b0f66,#12002e 60%,#000);--chrome:#2b1055;--chrome2:#3d1775;--titlebar:linear-gradient(90deg,#ff00c8,#00e5ff);--titleink:#fff;--accent:#00ff9d;--winfont:"Comic Sans MS","Chalkboard SE",Tahoma,sans-serif;--radius:12px;--shadow:0 0 22px rgba(255,0,200,.5);}
+body[data-era="2003"]{--wall:linear-gradient(180deg,#3a6ea5,#5b93d6 45%,#7ec850 46%,#5da23c);--chrome:#ece9d8;--chrome2:#f5f4ec;--titlebar:linear-gradient(90deg,#0058e6,#3a93ff 55%,#288eff);--titleink:#fff;--accent:#0058e6;--winfont:Tahoma,Verdana,sans-serif;--radius:10px;--shadow:8px 10px 24px rgba(0,30,80,.4);}
+body[data-era="2007"]{--wall:linear-gradient(160deg,#0f2027,#203a43 55%,#2c5364);--chrome:rgba(24,32,42,.97);--chrome2:rgba(43,55,70,.97);--titlebar:linear-gradient(90deg,#141c26,#2e4257);--titleink:#eaf6ff;--accent:#ff3b30;--winfont:"Segoe UI",Tahoma,sans-serif;--radius:12px;--shadow:0 18px 44px rgba(0,0,0,.6);}
+body[data-era="2012"]{--wall:linear-gradient(135deg,#3b5998,#8b9dc3 55%,#dfe3ee);--chrome:#f7f7f7;--chrome2:#fff;--titlebar:linear-gradient(90deg,#3b5998,#4e69a2);--titleink:#fff;--accent:#3b5998;--winfont:"Helvetica Neue",Arial,sans-serif;--radius:8px;--shadow:0 10px 30px rgba(20,40,90,.35);}
+body[data-era="2020"]{--wall:linear-gradient(140deg,#0b0b12,#1b1035 55%,#0d2b2e);--chrome:#17171f;--chrome2:#23232e;--titlebar:linear-gradient(90deg,#23232e,#17171f);--titleink:#f2f2f7;--accent:#7c5cff;--winfont:"Segoe UI",system-ui,sans-serif;--radius:16px;--shadow:0 22px 50px rgba(0,0,0,.65);}
+/* ---------- MONITOR FRAME (desktop) / FULL-BLEED (mobile) ---------- */
+#monitor{ min-height:100dvh; display:flex; flex-direction:column; background:var(--wall); transition:background .6s ease; }
+@media (min-width:900px){
+  body{ padding:26px 12px 34px; background:#0d0d17 radial-gradient(1200px 500px at 50% -80px,#23233d,#0d0d17); }
+  #monitor{ max-width:1060px; margin:0 auto; min-height:0; border:14px solid #26262e; border-bottom-width:30px; border-radius:22px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.7); position:relative; }
 }
-/* ---------- ERA THEMES (CSS variables swapped by JS via body[data-era]) ---------- */
-body[data-era="1995"]{--wall:linear-gradient(135deg,#008080 0%,#006d6d 60%,#005f5f 100%);--chrome:#c0c0c0;--chrome2:#dfdfdf;--titlebar:linear-gradient(90deg,#000080,#1084d0);--titleink:#fff;--accent:#000080;--winfont:Tahoma,Verdana,sans-serif;--deskfont:"Courier New",monospace;--radius:0px;--shadow:6px 6px 0 rgba(0,0,0,.35);--taskbar:#c0c0c0;--taskink:#111;}
-body[data-era="1999"]{--wall:radial-gradient(circle at 30% 20%,#3b0f66 0%,#12002e 55%,#000 100%);--chrome:#2b1055;--chrome2:#4a1d8f;--titlebar:linear-gradient(90deg,#ff00c8,#00e5ff);--titleink:#fff;--accent:#00ff9d;--winfont:"Comic Sans MS","Chalkboard SE",Tahoma,sans-serif;--deskfont:"Comic Sans MS",Tahoma,sans-serif;--radius:10px;--shadow:0 0 22px rgba(255,0,200,.55);--taskbar:#1a0533;--taskink:#eaffea;}
-body[data-era="2003"]{--wall:linear-gradient(180deg,#3a6ea5 0%,#5b93d6 45%,#7ec850 46%,#5da23c 100%);--chrome:#ece9d8;--chrome2:#f5f4ec;--titlebar:linear-gradient(90deg,#0058e6,#3a93ff 55%,#288eff);--titleink:#fff;--accent:#0058e6;--winfont:Tahoma,Verdana,sans-serif;--deskfont:Tahoma,sans-serif;--radius:8px 8px 0 0;--shadow:8px 10px 24px rgba(0,30,80,.4);--taskbar:linear-gradient(180deg,#245edb,#3f8cf3 12%,#245edb);--taskink:#fff;}
-body[data-era="2007"]{--wall:linear-gradient(160deg,#0f2027,#203a43 55%,#2c5364);--chrome:rgba(20,26,34,.92);--chrome2:rgba(50,62,78,.92);--titlebar:linear-gradient(90deg,#141c26,#2e4257);--titleink:#eaf6ff;--accent:#ff0000;--winfont:"Segoe UI",Tahoma,sans-serif;--deskfont:"Segoe UI",sans-serif;--radius:10px;--shadow:0 18px 44px rgba(0,0,0,.6);--taskbar:rgba(10,14,20,.94);--taskink:#eaf6ff;}
-body[data-era="2012"]{--wall:linear-gradient(135deg,#3b5998 0%,#8b9dc3 50%,#dfe3ee 100%);--chrome:#f7f7f7;--chrome2:#fff;--titlebar:linear-gradient(90deg,#3b5998,#4e69a2);--titleink:#fff;--accent:#3b5998;--winfont:"Helvetica Neue",Arial,sans-serif;--deskfont:"Helvetica Neue",Arial,sans-serif;--radius:6px;--shadow:0 10px 30px rgba(20,40,90,.35);--taskbar:#e7ebf2;--taskink:#333;}
-body[data-era="2020"]{--wall:linear-gradient(140deg,#0b0b12 0%,#1b1035 55%,#0d2b2e 100%);--chrome:#17171f;--chrome2:#23232e;--titlebar:linear-gradient(90deg,#23232e,#17171f);--titleink:#f2f2f7;--accent:#7c5cff;--winfont:"Segoe UI",system-ui,sans-serif;--deskfont:system-ui,sans-serif;--radius:14px;--shadow:0 22px 50px rgba(0,0,0,.65);--taskbar:rgba(18,18,26,.96);--taskink:#f2f2f7;}
-body{
-  background:var(--wall);
-  font-family:var(--deskfont);
-  transition:background .6s ease;
-}
-/* ---------- BOOT / DIAL-UP OVERLAY ---------- */
-#boot{position:fixed;inset:0;z-index:200;background:#000;color:#c8c8c8;font-family:"Courier New",monospace;display:flex;align-items:center;justify-content:center;padding:16px}
-#boot .box{max-width:620px;width:100%}
-#boot pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:0 0 14px;color:#9fe870}
-#boot h1{font-family:"Courier New",monospace;font-size:clamp(22px,5vw,34px);color:#fff;margin:0 0 6px;letter-spacing:1px}
-#boot .sub{color:#7dd3fc;margin-bottom:18px;font-size:14px}
-#bootBarWrap{height:18px;border:2px solid #555;background:#111;margin:10px 0;display:none}
-#bootBar{height:100%;width:0%;background:repeating-linear-gradient(90deg,#2ea043 0 12px,#1c6c2d 12px 14px)}
-#bootLog{font-size:12.5px;color:#a5f3fc;min-height:86px;white-space:pre-wrap}
-.bigbtn{font-family:inherit;font-size:17px;font-weight:bold;padding:12px 26px;border-radius:6px;border:3px outset #888;background:#c0c0c0;color:#111;cursor:pointer}
-.bigbtn:active{border-style:inset}
-#skipBoot{color:#888;background:none;border:none;cursor:pointer;font-family:inherit;font-size:13px;text-decoration:underline;margin-left:14px}
-/* ---------- DESKTOP ---------- */
-#desktop{position:fixed;inset:0;padding:14px 10px 64px;display:none}
-#deskTitle{position:absolute;top:12px;right:16px;text-align:right;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.45);pointer-events:none;z-index:0}
-#deskTitle .t1{font-size:clamp(20px,4.4vw,34px);font-weight:bold;letter-spacing:1px}
-#deskTitle .t2{font-size:clamp(11px,2.4vw,14px);opacity:.92}
-#icons{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,86px);gap:14px 8px;max-width:560px}
-.dicon{width:86px;text-align:center;cursor:pointer;color:#fff;background:none;border:none;font-family:inherit;padding:6px 2px;border-radius:8px}
-.dicon .emo{font-size:38px;display:block;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.4))}
-.dicon .lbl{font-size:12px;font-weight:bold;text-shadow:1px 1px 2px #000,0 0 6px rgba(0,0,0,.6);line-height:1.15;display:block;margin-top:2px}
-.dicon:active,.dicon.sel{background:rgba(255,255,255,.22);outline:1px dotted #fff}
-/* ---------- WINDOWS ---------- */
-.win{position:absolute;min-width:280px;max-width:96vw;background:var(--chrome2);border:2px solid #222;border-radius:var(--radius);box-shadow:var(--shadow);display:none;flex-direction:column;font-family:var(--winfont);overflow:hidden;z-index:10}
-.win.open{display:flex}
-.win .bar{background:var(--titlebar);color:var(--titleink);padding:6px 8px;display:flex;align-items:center;gap:8px;cursor:grab;touch-action:none;font-weight:bold;font-size:14px}
-.win .bar:active{cursor:grabbing}
-.win .bar .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.win .bar button{width:26px;height:24px;font-size:13px;line-height:1;border-radius:4px;border:1px solid rgba(0,0,0,.4);background:var(--chrome);color:var(--ink);cursor:pointer;font-weight:bold;flex:none}
-.win .body{padding:0;overflow:auto;background:var(--chrome2);color:var(--ink);max-height:66vh}
-.win .body.pad{padding:12px}
-/* ---------- TASKBAR ---------- */
-#taskbar{position:fixed;left:0;right:0;bottom:0;height:50px;background:var(--taskbar);color:var(--taskink);display:flex;align-items:center;gap:8px;padding:5px 8px;z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,.35);font-family:Tahoma,sans-serif}
-#startBtn{font-weight:bold;font-size:15px;padding:8px 16px;border-radius:20px;border:2px outset rgba(255,255,255,.5);background:linear-gradient(180deg,#5cb85c,#2e7d32);color:#fff;cursor:pointer;font-style:italic}
-#startBtn:active{border-style:inset}
-#taskBtns{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-#taskBtns::-webkit-scrollbar{display:none}
-.tbtn{flex:none;font-size:12.5px;padding:7px 10px;border-radius:6px;border:1px solid rgba(0,0,0,.35);background:rgba(255,255,255,.28);color:inherit;cursor:pointer;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbtn.active{background:rgba(255,255,255,.55);font-weight:bold}
-#clock{font-size:13px;font-weight:bold;text-align:right;line-height:1.1;flex:none}
-#muteBtn{background:none;border:none;font-size:19px;cursor:pointer;flex:none}
-/* ---------- START MENU ---------- */
-#startMenu{position:fixed;left:8px;bottom:56px;width:300px;max-width:92vw;background:var(--chrome2);border:2px solid #222;border-radius:10px;box-shadow:var(--shadow);z-index:150;display:none;font-family:var(--winfont);overflow:hidden}
-#startMenu.open{display:block}
-#startMenu .smHead{background:var(--titlebar);color:var(--titleink);padding:10px 12px;font-weight:bold}
-#startMenu .smSec{padding:8px 12px;font-size:12px;font-weight:bold;opacity:.75;text-transform:uppercase;letter-spacing:.06em}
-#eraGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 10px}
-.eraBtn{padding:9px 6px;font-size:13.5px;font-weight:bold;border-radius:8px;border:2px solid rgba(0,0,0,.3);background:var(--chrome);color:var(--ink);cursor:pointer}
-.eraBtn.cur{outline:3px solid var(--accent);background:#fff}
-#startMenu .smRow{display:flex;gap:6px;padding:0 12px 12px}
-#startMenu .smRow button{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,.3);background:var(--chrome);color:var(--ink);cursor:pointer;font-weight:bold;font-size:13px}
-/* ---------- BROWSER APP ---------- */
-.addrRow{display:flex;gap:6px;padding:8px;background:var(--chrome);align-items:center}
-.addrRow button{padding:6px 10px;border-radius:6px;border:1px solid rgba(0,0,0,.35);background:#fff;cursor:pointer;font-weight:bold}
-#addrBar{flex:1;font-family:"Courier New",monospace;font-size:13px;padding:7px 9px;border:2px inset #999;border-radius:4px;background:#fff;color:#111;min-width:0}
-#pageFrame{background:#fff;color:#111;min-height:300px}
-#pageFrame .pg{padding:14px 16px 18px;font-size:14.5px;line-height:1.5}
-#pageFrame h1,#pageFrame h2{line-height:1.2}
-.counter{display:inline-flex;gap:2px;background:#000;padding:3px;border-radius:3px;vertical-align:middle}
-.counter span{background:#1d2b1d;color:#7dff7d;font-family:"Courier New",monospace;font-weight:bold;padding:1px 4px;font-size:14px;border:1px solid #335533}
-.badge{display:inline-block;padding:3px 9px;border:2px outset #bbb;background:#ffef8a;font-weight:bold;font-size:12px;margin:2px;color:#111}
-.marq{display:block;overflow:hidden;white-space:nowrap;background:#000080;color:#ffff00;font-weight:bold;padding:4px 0}
-.marq i{display:inline-block;font-style:normal;animation:marq 11s linear infinite}
-@keyframes marq{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
-.blink{animation:blk 1s steps(1) infinite}
-@keyframes blk{50%{opacity:0}}
-.ring{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.ring button{padding:7px 12px;font-weight:bold;border-radius:6px;border:2px outset #aaa;background:#e8e8e8;cursor:pointer;color:#111}
-.factbox{background:#fffbe6;border:2px dashed #b58900;border-radius:8px;padding:10px 12px;margin-top:14px;font-size:13.5px;color:#111}
-.factbox b{color:#7c2d12}
-.factbox a{color:#0645ad}
-.pg table.facts{border-collapse:collapse;width:100%;font-size:13px}
-.pg table.facts td{border:1px solid #999;padding:5px 7px;background:#fff}
-/* ---------- CHAT APP ---------- */
-#chatLog{height:260px;overflow-y:auto;background:#fff;padding:10px;font-size:14px;line-height:1.45;color:#111}
-#chatLog .me{text-align:right;margin:7px 0}
-#chatLog .me b{color:#0057b8}
-#chatLog .bot{margin:7px 0}
-#chatLog .bot b{color:#c2185b}
-#chatLog .sys{text-align:center;color:#888;font-size:12px;margin:6px 0}
-#chatLog .bub{display:inline-block;background:#eef4ff;border:1px solid #b9cdf5;border-radius:12px;padding:6px 10px;max-width:85%;text-align:left}
-#chatLog .me .bub{background:#e9fbe9;border-color:#a9dfa9}
-#typingRow{font-size:12px;color:#666;padding:3px 10px;background:#fff;min-height:19px;font-style:italic}
-.chatIn{display:flex;gap:6px;padding:8px;background:var(--chrome)}
-.chatIn input{flex:1;padding:9px;border:2px inset #999;border-radius:6px;font-size:14px;min-width:0}
-.chatIn button{padding:9px 13px;font-weight:bold;border-radius:6px;border:1px solid rgba(0,0,0,.35);background:var(--accent);color:#fff;cursor:pointer}
-.shake{animation:shk .4s}
-@keyframes shk{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(5px,3px)}}
-/* ---------- PLAYER ---------- */
-#playerBody{background:#1b1b26;color:#d7ffd7;padding:12px;font-family:"Courier New",monospace}
-#lcd{background:#0a140a;border:2px inset #335533;border-radius:4px;padding:8px 10px;color:#7dff7d}
-#lcd .trk{font-size:15px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lcd .tm{font-size:12px}
-#viz{width:100%;height:56px;display:block;background:#0a140a;border:2px inset #335533;border-radius:4px;margin-top:8px}
-.plBtns{display:flex;gap:6px;margin-top:10px}
-.plBtns button{flex:1;padding:10px 4px;font-size:16px;border-radius:6px;border:2px outset #666;background:#3a3a4a;color:#fff;cursor:pointer}
-.plBtns button:active{border-style:inset}
-#plist{margin-top:10px;font-size:13px}
-#plist div{padding:6px 8px;border-radius:4px;cursor:pointer;color:#bfe9bf}
-#plist div.cur{background:#2ea043;color:#fff;font-weight:bold}
-/* ---------- SNAKE ---------- */
-#snakeWrap{background:#0e1a0e;padding:10px;text-align:center}
-#snakeCv{background:#9db56a;border:3px inset #445522;border-radius:4px;max-width:100%;height:auto;image-rendering:pixelated}
-#snakeHud{color:#eaffea;font-family:"Courier New",monospace;font-weight:bold;display:flex;justify-content:space-between;padding:2px 4px 8px;font-size:14px}
-#dpad{display:grid;grid-template-columns:repeat(3,56px);gap:5px;justify-content:center;margin-top:10px}
-#dpad button{height:46px;font-size:19px;border-radius:10px;border:2px outset #666;background:#2e4a2e;color:#fff;cursor:pointer}
-#dpad button:active{border-style:inset}
-#snakeStart{margin-top:10px;padding:10px 22px;font-weight:bold;font-size:15px;border-radius:8px;border:2px outset #888;background:#ffd94a;cursor:pointer;color:#111}
-/* ---------- GUESTBOOK ---------- */
-#gbList{max-height:250px;overflow-y:auto;padding:10px;background:#fffef5;color:#111}
-.gbEntry{border-bottom:1px dashed #bbb;padding:7px 2px;font-size:13.5px}
-.gbEntry b{color:#7c2d12}
-.gbEntry .when{color:#888;font-size:11.5px}
-#gbForm{padding:10px;background:var(--chrome);display:flex;flex-direction:column;gap:6px}
-#gbForm input,#gbForm textarea{padding:8px;border:2px inset #999;border-radius:5px;font-size:14px;font-family:inherit}
-#gbForm button{padding:9px;font-weight:bold;border-radius:6px;border:1px solid rgba(0,0,0,.35);background:var(--accent);color:#fff;cursor:pointer}
-/* ---------- MISC ---------- */
-.srcline{font-size:12px;color:#555;margin-top:10px}
-.srcline a{color:#0645ad}
-#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:22px;font-size:14px;font-weight:bold;z-index:180;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:92vw;text-align:center}
-.kbd{background:#eee;border:1px solid #999;border-bottom-width:3px;border-radius:4px;padding:0 5px;font-family:"Courier New",monospace;font-size:12px}
+/* ---------- TOP BAR: brand + PASSPORT ---------- */
+#topbar{ position:sticky; top:0; z-index:60; display:flex; align-items:center; gap:10px; padding:8px 12px; background:rgba(10,10,18,.88); color:#fff; backdrop-filter:blur(6px); }
+#brand{ font-weight:bold; font-size:16px; letter-spacing:.5px; white-space:nowrap; cursor:pointer; background:none;border:none;color:#fff;font-family:inherit; padding:6px 2px; }
+#passport{ flex:1; display:flex; align-items:center; gap:7px; min-width:0; }
+#passport .plabel{ font-size:11px; font-weight:bold; letter-spacing:.08em; opacity:.85; white-space:nowrap; }
+#stamps{ display:flex; gap:5px; }
+.stamp{ width:34px; height:34px; border-radius:50%; border:2px dashed rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:bold; color:rgba(255,255,255,.75); background:rgba(255,255,255,.06); transition:all .3s; }
+.stamp.got{ border:2px solid var(--amber); background:var(--amber); color:#3a2500; transform:rotate(-8deg); box-shadow:0 0 12px rgba(255,183,3,.7); font-size:13px; }
+#pcount{ font-size:12.5px; font-weight:bold; white-space:nowrap; }
+.iconbtn{ background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.3); color:#fff; border-radius:10px; font-size:16px; padding:7px 10px; cursor:pointer; flex:none; }
+.iconbtn:active{ transform:scale(.94); }
+/* ---------- GENERIC ---------- */
+.view{ display:none; }
+.view.on{ display:block; }
+button{ font-family:inherit; }
+.bigcta{ display:inline-block; font-size:20px; font-weight:bold; padding:16px 34px; border-radius:999px; border:none; background:linear-gradient(180deg,#ffd94a,#ffb703); color:#3a2500; cursor:pointer; box-shadow:0 8px 0 #b97e00,0 14px 30px rgba(0,0,0,.45); letter-spacing:.02em; }
+.bigcta:active{ transform:translateY(4px); box-shadow:0 4px 0 #b97e00; }
+.chipbtn{ padding:10px 14px; border-radius:999px; border:2px solid rgba(0,0,0,.25); background:#fff; font-weight:bold; font-size:13.5px; cursor:pointer; color:#111; }
+#toast{ position:fixed; left:50%; bottom:96px; transform:translateX(-50%); background:#111; color:#fff; padding:11px 19px; border-radius:22px; font-size:14.5px; font-weight:bold; z-index:300; display:none; box-shadow:0 8px 24px rgba(0,0,0,.5); max-width:92vw; text-align:center; }
+/* ---------- HOME / HERO ---------- */
+#view-home{ color:#fff; text-align:center; padding:26px 16px 40px; background:radial-gradient(900px 420px at 50% -60px,rgba(255,183,3,.22),transparent 70%); }
+#view-home h1{ font-size:clamp(34px,8.5vw,58px); margin:4px 0 2px; letter-spacing:1px; text-shadow:0 4px 0 rgba(0,0,0,.35); }
+#view-home .tag{ font-size:clamp(15px,4vw,19px); opacity:.95; margin:0 auto 6px; max-width:560px; line-height:1.45; }
+#view-home .sub2{ font-size:13.5px; opacity:.8; margin-bottom:20px; }
+#dialWrap{ margin:10px auto 20px; max-width:100%; }
+#dial{ display:flex; gap:12px; overflow-x:auto; padding:14px 10px 18px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+#dial::-webkit-scrollbar{ display:none; }
+@media (min-width:760px){ #dial{ justify-content:center; flex-wrap:wrap; overflow:visible; } }
+.eracard{ scroll-snap-align:center; flex:0 0 128px; border-radius:18px; padding:16px 8px 13px; cursor:pointer; border:3px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; transition:all .2s; position:relative; }
+.eracard .yr{ font-size:27px; font-weight:bold; display:block; }
+.eracard .em{ font-size:34px; display:block; margin-bottom:4px; }
+.eracard .tg{ font-size:11.5px; opacity:.9; display:block; line-height:1.3; min-height:30px; }
+.eracard .st{ position:absolute; top:-9px; right:-7px; font-size:19px; display:none; }
+.eracard.gotstamp .st{ display:block; }
+.eracard.sel{ border-color:var(--amber); background:rgba(255,183,3,.18); transform:translateY(-4px) scale(1.04); box-shadow:0 12px 26px rgba(0,0,0,.45),0 0 0 4px rgba(255,183,3,.25); }
+#startBtn2{ margin-top:2px; }
+#howto{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:26px auto 6px; max-width:720px; }
+.step{ flex:1 1 180px; max-width:225px; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.22); border-radius:14px; padding:13px 13px 11px; text-align:left; }
+.step .n{ display:inline-flex; width:26px; height:26px; border-radius:50%; background:var(--amber); color:#3a2500; font-weight:bold; align-items:center; justify-content:center; margin-bottom:6px; }
+.step b{ display:block; font-size:15px; margin-bottom:3px; }
+.step span{ font-size:12.5px; opacity:.88; line-height:1.4; display:block; }
+#homeFoot{ margin-top:28px; font-size:13px; opacity:.85; line-height:1.7; }
+#homeFoot a{ color:#ffd94a; }
+/* ---------- ERA SCENE ---------- */
+#view-era{ padding:14px 12px 108px; }
+#eraBanner{ text-align:center; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.4); margin:2px 0 12px; }
+#eraBanner .yr{ font-size:clamp(40px,11vw,64px); font-weight:bold; line-height:1; letter-spacing:1px; }
+#eraBanner .tg{ font-size:clamp(14px,3.8vw,18px); opacity:.95; margin-top:3px; }
+#mission{ max-width:680px; margin:0 auto 14px; background:var(--paper); border:3px solid #3a2500; border-radius:16px; padding:13px 15px; box-shadow:0 10px 24px rgba(0,0,0,.35); display:flex; gap:12px; align-items:center; }
+#mission .mi{ font-size:36px; flex:none; }
+#mission .mt{ flex:1; min-width:0; }
+#mission .mt .mlab{ font-size:11px; font-weight:bold; letter-spacing:.1em; color:#b35400; }
+#mission .mt .mtxt{ font-size:15.5px; font-weight:bold; line-height:1.35; }
+#mission .mt .mdone{ color:#1c7a1c; }
+#missionDo{ flex:none; font-size:16px; font-weight:bold; padding:13px 18px; border-radius:12px; border:none; background:var(--red); color:#fff; cursor:pointer; box-shadow:0 4px 0 #8f1d28; }
+#missionDo:active{ transform:translateY(3px); box-shadow:none; }
+#missionDo.done{ background:#2ea043; box-shadow:0 4px 0 #1c6c2d; }
+.card{ max-width:680px; margin:0 auto 14px; background:var(--chrome2); border:2px solid rgba(0,0,0,.55); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; font-family:var(--winfont); }
+.card .bar{ background:var(--titlebar); color:var(--titleink); padding:9px 12px; font-weight:bold; font-size:14.5px; display:flex; gap:8px; align-items:center; }
+.card .bar .ttl{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.addrRow{ display:flex; gap:6px; padding:8px; background:var(--chrome); align-items:center; }
+.addrRow button{ padding:9px 12px; border-radius:8px; border:1px solid rgba(0,0,0,.35); background:#fff; cursor:pointer; font-weight:bold; min-height:44px; }
+#addrBar{ flex:1; font-family:"Courier New",monospace; font-size:12.5px; padding:10px 9px; border:2px inset #999; border-radius:6px; background:#fff; color:#111; min-width:0; }
+#pageFrame{ background:#fff; color:#111; }
+#pageFrame .pg{ padding:14px 16px 18px; font-size:14.5px; line-height:1.5; }
+#pageFrame h1,#pageFrame h2{ line-height:1.2; }
+.counter{ display:inline-flex; gap:2px; background:#000; padding:3px; border-radius:3px; vertical-align:middle; }
+.counter span{ background:#1d2b1d; color:#7dff7d; font-family:"Courier New",monospace; font-weight:bold; padding:1px 4px; font-size:14px; border:1px solid #335533; }
+.badge{ display:inline-block; padding:3px 9px; border:2px outset #bbb; background:#ffef8a; font-weight:bold; font-size:12px; margin:2px; color:#111; }
+.marq{ display:block; overflow:hidden; white-space:nowrap; background:#000080; color:#ffff00; font-weight:bold; padding:4px 0; }
+.marq i{ display:inline-block; font-style:normal; animation:marq 11s linear infinite; }
+@keyframes marq{ from{transform:translateX(100%)} to{transform:translateX(-100%)} }
+.blink{ animation:blk 1s steps(1) infinite; }
+@keyframes blk{ 50%{opacity:0} }
+.ring{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+.ring button{ padding:10px 13px; font-weight:bold; border-radius:8px; border:2px outset #aaa; background:#e8e8e8; cursor:pointer; color:#111; min-height:44px; }
+.factbox{ background:#fffbe6; border:2px dashed #b58900; border-radius:8px; padding:10px 12px; margin-top:14px; font-size:13.5px; color:#111; }
+.factbox b{ color:#7c2d12; } .factbox a{ color:#0645ad; }
+/* toy grid */
+#toys{ max-width:680px; margin:0 auto 14px; }
+#toys .tlab{ color:#fff; font-weight:bold; font-size:13px; letter-spacing:.08em; text-shadow:0 1px 0 rgba(0,0,0,.5); margin:0 2px 8px; }
+#toyGrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:10px; }
+.toy{ border:none; border-radius:16px; padding:15px 8px 12px; cursor:pointer; background:var(--chrome2); color:var(--ink); font-family:var(--winfont); box-shadow:var(--shadow); border:2px solid rgba(0,0,0,.4); min-height:96px; }
+.toy .emo{ font-size:34px; display:block; }
+.toy .lbl{ font-size:13.5px; font-weight:bold; display:block; margin-top:3px; line-height:1.2; }
+.toy:active{ transform:scale(.96); }
+/* fact chips */
+#factRow{ max-width:680px; margin:0 auto; }
+#factRow .tlab{ color:#fff; font-weight:bold; font-size:13px; letter-spacing:.08em; text-shadow:0 1px 0 rgba(0,0,0,.5); margin:0 2px 8px; }
+#factChips{ display:flex; gap:8px; flex-wrap:wrap; }
+.fchip{ padding:11px 14px; border-radius:999px; border:2px solid rgba(0,0,0,.3); background:#fff8e7; font-weight:bold; font-size:13px; cursor:pointer; color:#5b3a00; min-height:48px; }
+.fchip.got{ background:#ffe08a; border-color:#b58900; }
+/* ---------- BOTTOM ERA DIAL ---------- */
+#dialbar{ position:fixed; left:0; right:0; bottom:0; z-index:70; display:none; background:rgba(10,10,18,.92); backdrop-filter:blur(6px); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); }
+#dialbar.on{ display:block; }
+@media (min-width:900px){ #dialbar{ max-width:1060px; left:50%; right:auto; transform:translateX(-50%); width:100%; border-radius:0 0 18px 18px; } }
+#dialRow{ display:flex; gap:7px; }
+.dbtn{ flex:1; min-height:56px; border-radius:13px; border:2px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:#fff; cursor:pointer; font-weight:bold; font-size:14.5px; position:relative; padding:4px 0; }
+.dbtn .de{ display:block; font-size:17px; }
+.dbtn.cur{ border-color:var(--amber); background:rgba(255,183,3,.22); }
+.dbtn .dst{ position:absolute; top:-7px; right:-4px; font-size:14px; display:none; }
+.dbtn.gotstamp .dst{ display:block; }
+/* ---------- SHEETS (apps as big focused cards) ---------- */
+#sheetWrap{ position:fixed; inset:0; z-index:120; background:rgba(5,5,12,.66); display:none; align-items:flex-end; justify-content:center; }
+#sheetWrap.on{ display:flex; }
+@media (min-width:760px){ #sheetWrap{ align-items:center; padding:20px; } }
+.sheet{ display:none; width:100%; max-width:560px; max-height:92dvh; background:var(--chrome2); border:2px solid rgba(0,0,0,.6); border-radius:18px 18px 0 0; box-shadow:var(--shadow); overflow:hidden; font-family:var(--winfont); flex-direction:column; }
+@media (min-width:760px){ .sheet{ border-radius:18px; } }
+.sheet.on{ display:flex; }
+.sheet .bar{ background:var(--titlebar); color:var(--titleink); padding:11px 12px; display:flex; align-items:center; gap:8px; font-weight:bold; font-size:15px; }
+.sheet .bar .ttl{ flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sheet .bar button{ width:40px; height:40px; font-size:16px; border-radius:9px; border:1px solid rgba(0,0,0,.4); background:var(--chrome); color:var(--ink); cursor:pointer; font-weight:bold; flex:none; }
+.sheet .sbody{ overflow-y:auto; }
+/* chat */
+#chatLog{ height:300px; overflow-y:auto; background:#fff; padding:10px; font-size:14.5px; line-height:1.45; color:#111; }
+#chatLog .me{ text-align:right; margin:7px 0; } #chatLog .me b{ color:#0057b8; }
+#chatLog .bot{ margin:7px 0; } #chatLog .bot b{ color:#c2185b; }
+#chatLog .sys{ text-align:center; color:#888; font-size:12px; margin:6px 0; }
+#chatLog .bub{ display:inline-block; background:#eef4ff; border:1px solid #b9cdf5; border-radius:12px; padding:7px 11px; max-width:85%; text-align:left; }
+#chatLog .me .bub{ background:#e9fbe9; border-color:#a9dfa9; }
+#typingRow{ font-size:12px; color:#666; padding:3px 10px; background:#fff; min-height:19px; font-style:italic; }
+.chatIn{ display:flex; gap:6px; padding:8px; background:var(--chrome); }
+.chatIn input{ flex:1; padding:11px; border:2px inset #999; border-radius:8px; font-size:15px; min-width:0; }
+.chatIn button{ padding:11px 14px; font-weight:bold; border-radius:8px; border:1px solid rgba(0,0,0,.35); background:var(--accent); color:#fff; cursor:pointer; min-height:48px; }
+.shake{ animation:shk .4s; } @keyframes shk{ 0%,100%{transform:translate(0,0)} 20%{transform:translate(-7px,3px)} 40%{transform:translate(6px,-4px)} 60%{transform:translate(-5px,-3px)} 80%{transform:translate(5px,3px)} }
+/* player */
+#playerBody{ background:#1b1b26; color:#d7ffd7; padding:14px; font-family:"Courier New",monospace; }
+#lcd{ background:#0a140a; border:2px inset #335533; border-radius:4px; padding:8px 10px; color:#7dff7d; }
+#lcd .trk{ font-size:15px; font-weight:bold; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#lcd .tm{ font-size:12px; }
+#viz{ width:100%; height:56px; display:block; background:#0a140a; border:2px inset #335533; border-radius:4px; margin-top:8px; }
+.plBtns{ display:flex; gap:6px; margin-top:10px; }
+.plBtns button{ flex:1; padding:12px 4px; font-size:17px; border-radius:8px; border:2px outset #666; background:#3a3a4a; color:#fff; cursor:pointer; min-height:48px; }
+.plBtns button:active{ border-style:inset; }
+#plist{ margin-top:10px; font-size:14px; }
+#plist div{ padding:11px 9px; border-radius:6px; cursor:pointer; color:#bfe9bf; }
+#plist div.cur{ background:#2ea043; color:#fff; font-weight:bold; }
+/* snake */
+#snakeWrap{ background:#0e1a0e; padding:12px; text-align:center; }
+#snakeCv{ background:#9db56a; border:3px inset #445522; border-radius:4px; max-width:100%; height:auto; image-rendering:pixelated; }
+#snakeHud{ color:#eaffea; font-family:"Courier New",monospace; font-weight:bold; display:flex; justify-content:space-between; padding:2px 4px 8px; font-size:14px; }
+#dpad{ display:grid; grid-template-columns:repeat(3,60px); gap:6px; justify-content:center; margin-top:10px; }
+#dpad button{ height:50px; font-size:20px; border-radius:10px; border:2px outset #666; background:#2e4a2e; color:#fff; cursor:pointer; }
+#dpad button:active{ border-style:inset; }
+#snakeStart{ margin-top:10px; padding:13px 24px; font-weight:bold; font-size:15.5px; border-radius:10px; border:2px outset #888; background:#ffd94a; cursor:pointer; color:#111; min-height:50px; }
+/* guestbook */
+#gbList{ max-height:270px; overflow-y:auto; padding:10px; background:#fffef5; color:#111; }
+.gbEntry{ border-bottom:1px dashed #bbb; padding:7px 2px; font-size:13.5px; }
+.gbEntry b{ color:#7c2d12; } .gbEntry .when{ color:#888; font-size:11.5px; }
+#gbForm{ padding:10px; background:var(--chrome); display:flex; flex-direction:column; gap:6px; }
+#gbForm input,#gbForm textarea{ padding:10px; border:2px inset #999; border-radius:6px; font-size:14.5px; font-family:inherit; }
+#gbForm button{ padding:12px; font-weight:bold; border-radius:8px; border:1px solid rgba(0,0,0,.35); background:var(--accent); color:#fff; cursor:pointer; min-height:48px; }
+/* archives */
+#factsBody{ padding:14px; font-size:14px; line-height:1.5; }
+#factsBody table.facts{ border-collapse:collapse; width:100%; font-size:13px; margin-bottom:14px; }
+#factsBody table.facts td{ border:1px solid #999; padding:6px 7px; background:#fff; color:#111; vertical-align:top; }
+#factsBody h3{ margin:12px 0 6px; }
+.srcline{ font-size:12px; color:#555; margin-top:10px; } .srcline a{ color:#0645ad; }
+/* ---------- MODALS (intro / fact card / celebration / dialup) ---------- */
+.modalWrap{ position:fixed; inset:0; z-index:200; background:rgba(5,5,12,.78); display:none; align-items:center; justify-content:center; padding:16px; }
+.modalWrap.on{ display:flex; }
+.modal{ background:var(--paper); color:#221a05; max-width:480px; width:100%; border-radius:20px; border:3px solid #3a2500; box-shadow:0 24px 60px rgba(0,0,0,.6); padding:22px 20px; text-align:center; max-height:90dvh; overflow-y:auto; }
+.modal h2{ margin:4px 0 8px; font-size:24px; }
+.modal p{ font-size:15px; line-height:1.5; margin:8px 0; }
+.modal .mrow{ display:flex; gap:9px; justify-content:center; margin-top:16px; flex-wrap:wrap; }
+.mbtn{ padding:13px 22px; border-radius:12px; border:none; font-weight:bold; font-size:15.5px; cursor:pointer; min-height:50px; }
+.mbtn.primary{ background:var(--red); color:#fff; box-shadow:0 4px 0 #8f1d28; }
+.mbtn.ghost{ background:transparent; border:2px solid #8a6d1f; color:#5b3a00; }
+.introDots{ font-size:15px; letter-spacing:6px; margin-top:12px; color:#b58900; }
+#factModal .fdate{ font-weight:bold; color:#b35400; font-size:13px; letter-spacing:.06em; }
+#factModal .ftext{ font-size:16.5px; line-height:1.55; }
+#factModal a{ color:#0645ad; font-weight:bold; }
+/* dialup */
+#dialup{ position:fixed; inset:0; z-index:190; background:#000; color:#c8c8c8; font-family:"Courier New",monospace; display:none; align-items:center; justify-content:center; padding:16px; }
+#dialup.on{ display:flex; }
+#dialup .box{ max-width:560px; width:100%; }
+#dialup h1{ font-size:clamp(20px,5vw,30px); color:#fff; margin:0 0 8px; }
+#bootBarWrap{ height:18px; border:2px solid #555; background:#111; margin:12px 0; }
+#bootBar{ height:100%; width:0%; background:repeating-linear-gradient(90deg,#2ea043 0 12px,#1c6c2d 12px 14px); }
+#bootLog{ font-size:12.5px; color:#a5f3fc; min-height:92px; white-space:pre-wrap; }
+/* VHS transition */
+#vhs{ position:fixed; inset:0; z-index:180; pointer-events:none; display:none; background:repeating-linear-gradient(0deg,rgba(255,255,255,.09) 0 3px,transparent 3px 7px),linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 70%,rgba(0,0,0,.35)); }
+#vhs.on{ display:block; animation:vhsA .55s steps(6); }
+#vhs .vt{ position:absolute; top:12%; left:0; right:0; text-align:center; color:#fff; font-family:"Courier New",monospace; font-weight:bold; font-size:clamp(17px,5vw,26px); letter-spacing:3px; text-shadow:2px 0 #f0f,-2px 0 #0ff; }
+@keyframes vhsA{ 0%{transform:translateY(-14px) skewX(2deg)} 30%{transform:translateY(9px)} 60%{transform:translateY(-5px) skewX(-1.5deg)} 100%{transform:none} }
+/* Pip the buddy */
+#pip{ position:fixed; right:10px; bottom:104px; z-index:90; display:none; max-width:250px; align-items:flex-end; gap:6px; }
+#pip.on{ display:flex; }
+#pipBubble{ background:#fffbe6; border:2px solid #b58900; border-radius:14px; border-bottom-right-radius:3px; padding:9px 11px; font-size:13px; line-height:1.4; color:#333; box-shadow:0 8px 20px rgba(0,0,0,.35); }
+#pipFace{ font-size:38px; background:none; border:none; cursor:pointer; flex:none; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); padding:0; }
+@media (max-width:640px){ #pip{ bottom:100px; max-width:215px; } #pipFace{ font-size:32px; } }
+/* confetti bits */
+.confetti{ position:fixed; z-index:400; pointer-events:none; font-size:19px; animation:cfall linear forwards; }
+@keyframes cfall{ to{ transform:translateY(105vh) rotate(560deg); opacity:.9; } }
 @media (max-width:640px){
-  .win{left:2vw!important;width:96vw!important}
-  #deskTitle{display:none}
-  #icons{grid-template-columns:repeat(auto-fill,78px)}
-  #chatLog{height:230px}
+  #topbar{ flex-wrap:wrap; row-gap:4px; }
+  #brand{ font-size:14px; }
+  #passport{ order:3; flex-basis:100%; justify-content:center; }
+  .stamp{ width:29px; height:29px; font-size:9.5px; }
+  .stamp.got{ font-size:12px; }
+  .iconbtn{ padding:6px 9px; font-size:14.5px; }
 }
+/* celebration */
+#celebStamps{ display:flex; gap:8px; justify-content:center; margin:12px 0 4px; flex-wrap:wrap; }
+#celebStamps .cst{ width:58px; height:58px; border-radius:50%; background:var(--amber); border:3px solid #b97e00; display:flex; align-items:center; justify-content:center; font-weight:bold; color:#3a2500; transform:rotate(-8deg); font-size:13px; box-shadow:0 4px 10px rgba(0,0,0,.25); }
 </style>
 </head>
 <body data-era="1995">
+<div id="monitor">
 
-<!-- ================= BOOT / DIAL-UP ================= -->
-<div id="boot">
-  <div class="box">
-    <pre>NOSTALGIA OS BIOS v6.2 — MEMORY TEST: 640K OK
-DETECTING MODEM ......... US ROBOTICS 56K ✓
-DETECTING MOUSE ......... PS/2 ✓
-LOADING HIMEM.SYS ....... OK</pre>
-    <h1>🕰️ NOSTALGIA OS</h1>
-    <div class="sub">The Internet Time Machine — six eras of web history in one machine.<br>Insert coin. Pick up the phone line. <b>Dial in.</b></div>
-    <button class="bigbtn" id="connectBtn">📞 CONNECT TO THE INTERNET</button>
-    <button id="skipBoot">skip the dial-up »</button>
-    <div id="bootBarWrap"><div id="bootBar"></div></div>
-    <div id="bootLog"></div>
-  </div>
-</div>
-
-<!-- ================= DESKTOP ================= -->
-<div id="desktop">
-  <div id="deskTitle">
-    <div class="t1">NOSTALGIA&nbsp;OS</div>
-    <div class="t2">surfing the web of <b id="deskEra">1995</b> · 56k all the way down</div>
-  </div>
-  <div id="icons">
-    <button class="dicon" data-open="winBrowser"><span class="emo">🌐</span><span class="lbl">Web Browser</span></button>
-    <button class="dicon" data-open="winChat"><span class="emo">💬</span><span class="lbl">Chat Buddy</span></button>
-    <button class="dicon" data-open="winPlayer"><span class="emo">🎵</span><span class="lbl">TuneAmp Player</span></button>
-    <button class="dicon" data-open="winSnake"><span class="emo">🐍</span><span class="lbl">Snake!</span></button>
-    <button class="dicon" data-open="winGuest"><span class="emo">📖</span><span class="lbl">Guestbook</span></button>
-    <button class="dicon" data-open="winFacts"><span class="emo">🗂️</span><span class="lbl">Era Archives</span></button>
-    <button class="dicon" data-open="winAbout"><span class="emo">💾</span><span class="lbl">About / Sources</span></button>
-  </div>
-
-  <!-- BROWSER -->
-  <div class="win" id="winBrowser" style="left:330px;top:26px;width:600px">
-    <div class="bar"><span>🌐</span><span class="ttl">Nostalgia Navigator — <span class="eraName">1995</span></span><button data-min="winBrowser">_</button><button data-close="winBrowser">✕</button></div>
-    <div class="addrRow">
-      <button id="homeBtn" title="Home">🏠</button>
-      <input id="addrBar" readonly value="http://www.geocities.com/SiliconValley/1995/">
-      <button id="goBtn">GO →</button>
+  <!-- ======= TOP BAR ======= -->
+  <div id="topbar">
+    <button id="brand" title="Back to the start screen">🕰️ NOSTALGIA OS</button>
+    <div id="passport">
+      <span class="plabel">🛂 PASSPORT</span>
+      <div id="stamps"></div>
+      <span id="pcount">0/6</span>
     </div>
-    <div class="body" id="pageFrame"></div>
+    <button class="iconbtn" id="howBtn" title="How to play">❓</button>
+    <button class="iconbtn" id="muteBtn" title="Sound on/off">🔊</button>
   </div>
 
+  <!-- ======= HOME ======= -->
+  <div class="view on" id="view-home">
+    <div style="font-size:15px;letter-spacing:3px;opacity:.85">✦ THE INTERNET TIME MACHINE ✦</div>
+    <h1>🕰️ NOSTALGIA OS</h1>
+    <p class="tag">One machine. <b>Six eras of internet history.</b> Pick a year, play its toy, collect its stamp.</p>
+    <p class="sub2">Real working stuff inside: era websites, a chat buddy, chiptunes, Snake, a guestbook — and 29 true facts, each with its source.</p>
+    <div id="dialWrap">
+      <div style="font-size:12.5px;font-weight:bold;letter-spacing:.12em;opacity:.85">— PICK YOUR ERA —</div>
+      <div id="dial"></div>
+    </div>
+    <button class="bigcta" id="startBtn2">▶ START TIME TRAVEL</button>
+    <div id="howto">
+      <div class="step"><span class="n">1</span><b>Pick an era 🕰️</b><span>Dial from 1995 to 2020. The whole machine — wallpaper, websites, slang, music — travels with you.</span></div>
+      <div class="step"><span class="n">2</span><b>Do the mission 🎯</b><span>Every era has one small mission: sign the guestbook, nudge the buddy, beat Snake, spin a track…</span></div>
+      <div class="step"><span class="n">3</span><b>Collect all 6 stamps 🛂</b><span>Fill your Nostalgia Passport and earn the title of CERTIFIED TIME TRAVELER.</span></div>
+    </div>
+    <div id="homeFoot">
+      Built for <a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener"><b>poidh bounty #1585</b></a> · open source (MIT) · one file, zero dependencies<br>
+      <a href="#" id="footAbout">About &amp; all 29 sources</a> · pics or it didn't happen 📸
+    </div>
+  </div>
+
+  <!-- ======= ERA SCENE ======= -->
+  <div class="view" id="view-era">
+    <div id="eraBanner"><div class="yr" id="eraYear">1995</div><div class="tg" id="eraTag"></div></div>
+
+    <div id="mission">
+      <div class="mi" id="missionIcon">📖</div>
+      <div class="mt"><div class="mlab">🎯 THIS ERA'S MISSION — EARNS THE <span id="missionEra">1995</span> STAMP</div><div class="mtxt" id="missionText"></div></div>
+      <button id="missionDo">▶ DO IT</button>
+    </div>
+
+    <div class="card">
+      <div class="bar"><span>🌐</span><span class="ttl">Nostalgia Navigator — the web of <span class="eraName">1995</span></span></div>
+      <div class="addrRow">
+        <button id="homeBtn" title="Reload this era's page">🏠</button>
+        <input id="addrBar" readonly value="">
+        <button id="goBtn">GO →</button>
+      </div>
+      <div id="pageFrame"></div>
+    </div>
+
+    <div id="toys">
+      <p class="tlab">🧸 THIS ERA'S TOYS — EVERYTHING WORKS</p>
+      <div id="toyGrid">
+        <button class="toy" data-sheet="chat"><span class="emo">💬</span><span class="lbl">Chat Buddy</span></button>
+        <button class="toy" data-sheet="player"><span class="emo">🎵</span><span class="lbl">TuneAmp Player</span></button>
+        <button class="toy" data-sheet="snake"><span class="emo">🐍</span><span class="lbl">Snake!</span></button>
+        <button class="toy" data-sheet="guest"><span class="emo">📖</span><span class="lbl">Guestbook</span></button>
+        <button class="toy" data-sheet="facts"><span class="emo">🗂️</span><span class="lbl">Fact Archives</span></button>
+        <button class="toy" data-sheet="about"><span class="emo">💾</span><span class="lbl">About / Sources</span></button>
+      </div>
+    </div>
+
+    <div id="factRow">
+      <p class="tlab">📜 COLLECT THIS ERA'S FACT CARDS — <span id="factCount"></span></p>
+      <div id="factChips"></div>
+    </div>
+  </div>
+
+  <!-- ======= BOTTOM ERA DIAL ======= -->
+  <div id="dialbar"><div id="dialRow"></div></div>
+
+  <!-- ======= PIP THE BUDDY ======= -->
+  <div id="pip"><div id="pipBubble">…</div><button id="pipFace" title="Pip the Paperclip">📎</button></div>
+
+</div><!-- /monitor -->
+
+<!-- ======= SHEETS ======= -->
+<div id="sheetWrap">
   <!-- CHAT -->
-  <div class="win" id="winChat" style="left:60px;top:90px;width:400px">
-    <div class="bar"><span>💬</span><span class="ttl">Instant Messenger — <span id="buddyName">xX_ModEm_Mike_Xx</span></span><button data-min="winChat">_</button><button data-close="winChat">✕</button></div>
-    <div class="body">
+  <div class="sheet" id="sheet-chat">
+    <div class="bar"><span>💬</span><span class="ttl">Instant Messenger — <span id="buddyName">xX_ModEm_Mike_Xx</span></span><button data-close-sheet>✕</button></div>
+    <div class="sbody">
       <div id="chatLog"></div>
       <div id="typingRow"></div>
       <div class="chatIn">
         <input id="chatInput" placeholder="Type a message…" maxlength="300" autocomplete="off">
-        <button id="nudgeBtn" title="Nudge!">⚡</button>
+        <button id="nudgeBtn" title="Nudge!">⚡ Nudge</button>
         <button id="chatSend">Send</button>
       </div>
     </div>
   </div>
-
   <!-- PLAYER -->
-  <div class="win" id="winPlayer" style="left:660px;top:300px;width:330px">
-    <div class="bar"><span>🎵</span><span class="ttl">TuneAmp 2.95</span><button data-min="winPlayer">_</button><button data-close="winPlayer">✕</button></div>
-    <div class="body" id="playerBody">
+  <div class="sheet" id="sheet-player">
+    <div class="bar"><span>🎵</span><span class="ttl">TuneAmp 2.95 — chiptune player</span><button data-close-sheet>✕</button></div>
+    <div class="sbody" id="playerBody">
       <div id="lcd"><div class="trk" id="lcdTrack">♪ no track loaded</div><div class="tm" id="lcdTime">WebAudio chiptune engine · 0:00</div></div>
       <canvas id="viz" width="290" height="56"></canvas>
       <div class="plBtns">
@@ -241,16 +352,13 @@ LOADING HIMEM.SYS ....... OK</pre>
       <div id="plist"></div>
     </div>
   </div>
-
   <!-- SNAKE -->
-  <div class="win" id="winSnake" style="left:120px;top:330px;width:330px">
-    <div class="bar"><span>🐍</span><span class="ttl">Snake! — high score or it didn't happen</span><button data-min="winSnake">_</button><button data-close="winSnake">✕</button></div>
-    <div class="body" id="snakeWrap">
+  <div class="sheet" id="sheet-snake">
+    <div class="bar"><span>🐍</span><span class="ttl">Snake! — high score or it didn't happen</span><button data-close-sheet>✕</button></div>
+    <div class="sbody" id="snakeWrap">
       <div id="snakeHud"><span>SCORE <span id="snScore">0</span></span><span>BEST <span id="snBest">0</span></span></div>
       <canvas id="snakeCv" width="288" height="288"></canvas>
-      <div>
-        <button id="snakeStart">▶ START GAME</button>
-      </div>
+      <div><button id="snakeStart">▶ START GAME</button></div>
       <div id="dpad">
         <span></span><button data-dir="up">⬆️</button><span></span>
         <button data-dir="left">⬅️</button><button data-dir="down">⬇️</button><button data-dir="right">➡️</button>
@@ -258,11 +366,10 @@ LOADING HIMEM.SYS ....... OK</pre>
       <div style="color:#bfe9bf;font-size:12px;margin-top:8px;font-family:'Courier New',monospace">arrow keys / WASD / d-pad · don't bite yourself</div>
     </div>
   </div>
-
   <!-- GUESTBOOK -->
-  <div class="win" id="winGuest" style="left:420px;top:180px;width:420px">
-    <div class="bar"><span>📖</span><span class="ttl">Guestbook — sign it or it didn't happen</span><button data-min="winGuest">_</button><button data-close="winGuest">✕</button></div>
-    <div class="body">
+  <div class="sheet" id="sheet-guest">
+    <div class="bar"><span>📖</span><span class="ttl">Guestbook — sign it or it didn't happen</span><button data-close-sheet>✕</button></div>
+    <div class="sbody">
       <div id="gbList"></div>
       <form id="gbForm">
         <input id="gbName" placeholder="Your handle (e.g. web_surfer_99)" maxlength="30" autocomplete="off">
@@ -271,105 +378,293 @@ LOADING HIMEM.SYS ....... OK</pre>
       </form>
     </div>
   </div>
-
-  <!-- FACTS / ERA ARCHIVES -->
-  <div class="win" id="winFacts" style="left:240px;top:60px;width:480px">
-    <div class="bar"><span>🗂️</span><span class="ttl">Era Archives — what actually happened in <span class="eraName">1995</span></span><button data-min="winFacts">_</button><button data-close="winFacts">✕</button></div>
-    <div class="body pad" id="factsBody"></div>
+  <!-- FACTS -->
+  <div class="sheet" id="sheet-facts">
+    <div class="bar"><span>🗂️</span><span class="ttl">Fact Archives — all 29, with sources</span><button data-close-sheet>✕</button></div>
+    <div class="sbody" id="factsBody"></div>
   </div>
-
   <!-- ABOUT -->
-  <div class="win" id="winAbout" style="left:300px;top:120px;width:460px">
-    <div class="bar"><span>💾</span><span class="ttl">About NOSTALGIA OS</span><button data-min="winAbout">_</button><button data-close="winAbout">✕</button></div>
-    <div class="body pad" style="font-size:14px;line-height:1.55">
-      <p style="margin-top:0"><b>🕰️ NOSTALGIA OS</b> is an internet time machine that runs like a machine: a bootable retro desktop in a single HTML file. Switch eras from the <b>Start menu</b> and the whole system — wallpaper, window chrome, the websites, the chat buddy's slang, the music — travels with you from <b>1995 to 2020</b>.</p>
-      <p>Everything works: drag the windows, surf period homepages with the webring, chat with an era-native buddy bot, play Snake, spin WebAudio chiptunes, and sign the guestbook (it remembers you).</p>
-      <p><b>Sources:</b> era facts are drawn from Wikipedia's year and product histories — <a href="https://en.wikipedia.org/wiki/History_of_the_Internet" target="_blank" rel="noopener">History of the Internet</a>, <a href="https://en.wikipedia.org/wiki/GeoCities" target="_blank" rel="noopener">GeoCities</a>, <a href="https://en.wikipedia.org/wiki/Napster" target="_blank" rel="noopener">Napster</a>, <a href="https://en.wikipedia.org/wiki/MySpace" target="_blank" rel="noopener">MySpace</a>, <a href="https://en.wikipedia.org/wiki/YouTube" target="_blank" rel="noopener">YouTube</a>, <a href="https://en.wikipedia.org/wiki/IPhone" target="_blank" rel="noopener">iPhone</a>, <a href="https://en.wikipedia.org/wiki/Gangnam_Style" target="_blank" rel="noopener">Gangnam Style</a>, <a href="https://en.wikipedia.org/wiki/TikTok" target="_blank" rel="noopener">TikTok</a>. Each era page and the Era Archives window cite the specific facts they use.</p>
+  <div class="sheet" id="sheet-about">
+    <div class="bar"><span>💾</span><span class="ttl">About NOSTALGIA OS</span><button data-close-sheet>✕</button></div>
+    <div class="sbody" style="padding:14px;font-size:14.5px;line-height:1.55;background:var(--chrome2);color:var(--ink)">
+      <p style="margin-top:0"><b>🕰️ NOSTALGIA OS</b> is a guided trip through internet history. Pick an era and the whole machine travels — wallpaper, websites, the chat buddy's slang, the music — from <b>1995 to 2020</b>. Each era hides a small mission; finish all six and your Nostalgia Passport earns you the title of <b>Certified Time Traveler</b>.</p>
+      <p>Everything works: surf period homepages, chat with an era-native buddy bot, play Snake, spin WebAudio chiptunes, sign the guestbook (it remembers you), and collect 29 fact cards — every fact sourced.</p>
+      <p><b>Sources:</b> era facts are drawn from Wikipedia's year and product histories — <a href="https://en.wikipedia.org/wiki/History_of_the_Internet" target="_blank" rel="noopener">History of the Internet</a>, <a href="https://en.wikipedia.org/wiki/GeoCities" target="_blank" rel="noopener">GeoCities</a>, <a href="https://en.wikipedia.org/wiki/Napster" target="_blank" rel="noopener">Napster</a>, <a href="https://en.wikipedia.org/wiki/MySpace" target="_blank" rel="noopener">MySpace</a>, <a href="https://en.wikipedia.org/wiki/YouTube" target="_blank" rel="noopener">YouTube</a>, <a href="https://en.wikipedia.org/wiki/IPhone" target="_blank" rel="noopener">iPhone</a>, <a href="https://en.wikipedia.org/wiki/Gangnam_Style" target="_blank" rel="noopener">Gangnam Style</a>, <a href="https://en.wikipedia.org/wiki/TikTok" target="_blank" rel="noopener">TikTok</a>. Every fact card and the Fact Archives cite the specific facts they use.</p>
       <p>Built for <a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener"><b>poidh bounty #1585</b></a> · open source under the MIT License · pics or it didn't happen 📸</p>
       <p style="margin-bottom:0">Bounty: <a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener">poidh.xyz/base/bounty/1585</a></p>
     </div>
   </div>
 </div>
 
-<!-- ================= START MENU ================= -->
-<div id="startMenu">
-  <div class="smHead">🕰️ NOSTALGIA OS — pick your era</div>
-  <div class="smSec">Time travel to…</div>
-  <div id="eraGrid"></div>
-  <div class="smRow">
-    <button id="smDial">📞 Re-dial the modem</button>
-    <button id="smAll">🪟 Open everything</button>
+<!-- ======= INTRO MODAL ======= -->
+<div class="modalWrap" id="introModal">
+  <div class="modal">
+    <div style="font-size:44px" id="introEmoji">🕰️</div>
+    <h2 id="introTitle">Welcome, time traveler!</h2>
+    <p id="introText">You're about to surf 25 years of internet history in one machine. It takes about 10 seconds to learn — promise.</p>
+    <div class="mrow">
+      <button class="mbtn ghost" id="introSkip">Skip »</button>
+      <button class="mbtn primary" id="introNext">Next →</button>
+    </div>
+    <div class="introDots" id="introDots">● ○ ○</div>
   </div>
 </div>
 
-<!-- ================= TASKBAR ================= -->
-<div id="taskbar">
-  <button id="startBtn">🕰️ Start</button>
-  <div id="taskBtns"></div>
-  <button id="muteBtn" title="Sound on/off">🔊</button>
-  <div id="clock">--:--<br><span style="font-weight:normal;font-size:11px" id="dateline"></span></div>
+<!-- ======= FACT CARD MODAL ======= -->
+<div class="modalWrap" id="factModal">
+  <div class="modal">
+    <div style="font-size:40px">📜</div>
+    <div class="fdate" id="factDate"></div>
+    <p class="ftext" id="factText"></p>
+    <p><a id="factSrc" href="#" target="_blank" rel="noopener">🔗 Check the source on Wikipedia</a></p>
+    <p style="font-size:13px;opacity:.75" id="factProg"></p>
+    <div class="mrow"><button class="mbtn primary" id="factClose">📥 Collect it!</button></div>
+  </div>
 </div>
+
+<!-- ======= CELEBRATION MODAL ======= -->
+<div class="modalWrap" id="celebModal">
+  <div class="modal">
+    <div style="font-size:52px">🏆</div>
+    <h2>CERTIFIED TIME TRAVELER</h2>
+    <p>You surfed the whole web — <b>1995 → 2020</b> — and stamped every era. Dial-up to TikTok, and you lived to tell the tale.</p>
+    <div id="celebStamps"></div>
+    <p id="celebStats" style="font-size:14px"></p>
+    <div class="mrow">
+      <button class="mbtn primary" id="shareBtn">📣 Share the trip</button>
+      <button class="mbtn ghost" id="celebClose">Keep surfing »</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======= DIAL-UP OVERLAY ======= -->
+<div id="dialup">
+  <div class="box">
+    <h1>📞 DIALING IN…</h1>
+    <div style="color:#7dd3fc;font-size:13.5px">Shhh. If anyone picks up the phone, we're done for.</div>
+    <div id="bootBarWrap"><div id="bootBar"></div></div>
+    <div id="bootLog"></div>
+    <button class="mbtn ghost" id="dialSkip" style="color:#a5f3fc;border-color:#555;margin-top:10px">skip the dial-up »</button>
+  </div>
+</div>
+
+<div id="vhs"><div class="vt" id="vhsText">⏪ REWINDING…</div></div>
 <div id="toast"></div>
 
 <script>
 "use strict";
 /* ============================================================
-   NOSTALGIA OS — an internet time machine in one file.
+   NOSTALGIA OS — a guided internet time machine in one file.
    MIT License · built for poidh bounty #1585
    ============================================================ */
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const ERAS=["1995","1999","2003","2007","2012","2020"];
-let era="1995", muted=false, actx=null, master=null;
+const ERA_EMO={"1995":"🌐","1999":"🐉","2003":"🎸","2007":"▶️","2012":"👍","2020":"📱"};
+const ERA_TAG={"1995":"The web is a homepage. You are visitor #001042.","1999":"AIM, dragons & dial-up tones. Mind the nudge.","2003":"Forums, falling snow & Top 8 diplomacy.","2007":"Broadcast yourself. Five stars, no dislike.","2012":"Like everything. Poke everyone.","2020":"Everything is a feed now. You are muted."};
+const MISSIONS={
+ "1995":{icon:"📖",toy:"guest",text:"Sign the guestbook — leave your mark on the 1995 web."},
+ "1999":{icon:"⚡",toy:"chat",text:"Nudge your chat buddy. Shake their whole window."},
+ "2003":{icon:"🐍",toy:"snake",text:"Play Snake: eat 2 apples (20 pts) — or just survive 10 seconds."},
+ "2007":{icon:"🎵",toy:"player",text:"Spin a TuneAmp chiptune and let it play for 5 seconds."},
+ "2012":{icon:"👍",toy:"page",text:"Like or Poke something on the friendbook feed below."},
+ "2020":{icon:"🔴",toy:"page",text:"Hit the red EMERGENCY MEETING button on tokfeed below. Very sus."}
+};
+const PIP_QUIPS={
+ "1995":["It looks like you're surfing the web in 1995. Need help? Try the guestbook — it's the law.","640K ought to be enough for anybody."],
+ "1999":["Psst — the ⚡ Nudge button in Chat Buddy. That's the whole mission. You're welcome.","Your buddy's away message is a lie. He's there. He's always there."],
+ "2003":["Fun fact: in 2003 your Top 8 ranking was a diplomatic decision.","Snake lives in the Toys row. Two apples. You've got this."],
+ "2007":["Remember: five stars. There is no dislike button. Simpler times.","Play a TuneAmp track for 5 seconds and the stamp is yours."],
+ "2012":["One billion views. One billion likes. Zero chill.","The Like button on the feed below is load-bearing. Press it."],
+ "2020":["You are on mute. You are always on mute.","The big red button below? Extremely pressable. Extremely sus."]};
+let era="1995", selectedEra="1995", muted=false, actx=null, master=null, started=false;
+let stamps=new Set(), factsSeen=new Set(), introSeen=false;
+try{ stamps=new Set(JSON.parse(localStorage.getItem("nos_stamps")||"[]")); factsSeen=new Set(JSON.parse(localStorage.getItem("nos_facts_seen")||"[]")); introSeen=localStorage.getItem("nos_intro_seen")==="1"; }catch(e){}
+function saveState(){ try{ localStorage.setItem("nos_stamps",JSON.stringify([...stamps])); localStorage.setItem("nos_facts_seen",JSON.stringify([...factsSeen])); }catch(e){} }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
+/* ---------------- AUDIO ---------------- */
 function ac(){ if(!actx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; actx=new AC(); master=actx.createGain(); master.gain.value=muted?0:0.5; master.connect(actx.destination);} if(actx.state==="suspended") actx.resume(); return actx; }
 function beep(f=880,d=0.07,type="square",v=0.15,when=0){ if(muted) return; const c=ac(); if(!c) return; const t=c.currentTime+when; const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.001,t+d); o.connect(g); g.connect(master); o.start(t); o.stop(t+d+0.02); }
 function noiseBurst(d=0.35,v=0.12,when=0){ if(muted) return; const c=ac(); if(!c) return; const t=c.currentTime+when; const len=Math.floor(c.sampleRate*d); const buf=c.createBuffer(1,len,c.sampleRate); const ch=buf.getChannelData(0); for(let i=0;i<len;i++) ch[i]=(Math.random()*2-1)*(1-i/len); const src=c.createBufferSource(); src.buffer=buf; const g=c.createGain(); g.gain.value=v; const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1800; src.connect(f); f.connect(g); g.connect(master); src.start(t); }
-function toast(msg,ms=2600){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",ms); }
+function fanfare(){ [523,659,784,1046].forEach((f,i)=>beep(f,0.16,"square",0.15,i*0.11)); }
+function toast(msg,ms=2800){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",ms); }
+function confetti(){ const bits=["🎉","✨","⭐","🕰️","📸","💾","🎊"]; for(let i=0;i<26;i++){ const s=document.createElement("span"); s.className="confetti"; s.textContent=pick(bits); s.style.left=(Math.random()*96)+"vw"; s.style.top=(-4-Math.random()*8)+"vh"; s.style.animationDuration=(1.4+Math.random()*1.6)+"s"; s.style.animationDelay=(Math.random()*0.35)+"s"; document.body.appendChild(s); setTimeout(()=>s.remove(),3800); } }
 
-/* ---------------- WINDOW MANAGER ---------------- */
-let zTop=20; const openWins=new Set();
-const WIN_TITLES={winBrowser:"🌐 Browser",winChat:"💬 Chat",winPlayer:"🎵 TuneAmp",winSnake:"🐍 Snake!",winGuest:"📖 Guestbook",winFacts:"🗂️ Archives",winAbout:"💾 About"};
-function renderTaskbar(){ const tb=$("#taskBtns"); tb.innerHTML=""; openWins.forEach(id=>{ const b=document.createElement("button"); b.className="tbtn"+(document.getElementById(id).style.zIndex==zTop-1||document.getElementById(id).classList.contains("front")?" active":""); b.textContent=WIN_TITLES[id]; b.onclick=()=>{ const w=document.getElementById(id); if(w.classList.contains("open")&&w.dataset.min==="1"){ restoreWin(id);} else { focusWin(id);} }; tb.appendChild(b); }); }
-function focusWin(id){ const w=document.getElementById(id); w.style.zIndex=++zTop; $$(".win").forEach(x=>x.classList.remove("front")); w.classList.add("front"); renderTaskbar(); }
-function openWin(id){ const w=document.getElementById(id); w.classList.add("open"); w.dataset.min=""; openWins.add(id); focusWin(id); if(id==="winChat"&&!chatStarted) startChat(); if(id==="winPlayer") drawVizIdle(); }
-function closeWin(id){ const w=document.getElementById(id); w.classList.remove("open"); openWins.delete(id); if(id==="winPlayer") stopTrack(); if(id==="winSnake") stopSnake(); renderTaskbar(); }
-function minWin(id){ const w=document.getElementById(id); w.classList.remove("open"); w.dataset.min="1"; renderTaskbar(); }
-function restoreWin(id){ const w=document.getElementById(id); w.classList.add("open"); w.dataset.min=""; focusWin(id); }
-$$(".dicon").forEach(d=>{ d.addEventListener("click",()=>{ beep(660,0.05); openWin(d.dataset.open); }); });
-$$("[data-close]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); closeWin(b.dataset.close); }));
-$$("[data-min]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); minWin(b.dataset.min); }));
-$$(".win").forEach(w=>{ w.addEventListener("pointerdown",()=>focusWin(w.id)); const bar=w.querySelector(".bar"); let drag=null;
-  bar.addEventListener("pointerdown",e=>{ if(e.target.tagName==="BUTTON") return; drag={dx:e.clientX-w.offsetLeft,dy:e.clientY-w.offsetTop}; bar.setPointerCapture(e.pointerId); });
-  bar.addEventListener("pointermove",e=>{ if(!drag) return; const x=Math.min(Math.max(e.clientX-drag.dx,-w.offsetWidth+80),innerWidth-60); const y=Math.min(Math.max(e.clientY-drag.dy,0),innerHeight-90); w.style.left=x+"px"; w.style.top=y+"px"; });
-  bar.addEventListener("pointerup",()=>drag=null); bar.addEventListener("pointercancel",()=>drag=null);
+/* ---------------- PASSPORT ---------------- */
+function renderPassport(){
+  $("#stamps").innerHTML=ERAS.map(y=>'<div class="stamp'+(stamps.has(y)?" got":"")+'" title="'+y+'">'+(stamps.has(y)?"✓":y.slice(2))+'</div>').join("");
+  $("#pcount").textContent=stamps.size+"/6";
+  $$("#dial .eracard").forEach(c=>c.classList.toggle("gotstamp",stamps.has(c.dataset.era)));
+  $$("#dialRow .dbtn").forEach(b=>b.classList.toggle("gotstamp",stamps.has(b.dataset.era)));
+  renderMission();
+}
+function earnStamp(y){
+  if(stamps.has(y)) return;
+  stamps.add(y); saveState(); renderPassport(); confetti(); fanfare();
+  toast("🛂 STAMP COLLECTED — "+y+"! ("+stamps.size+"/6)",3400);
+  pipSay(pick(["Stamp "+stamps.size+" of 6 — "+y+" is IN the passport. 📎","Certified fresh stamp smell. "+(stamps.size>=6?"That's all six!":ERAS.filter(e=>!stamps.has(e)).join(", ")+" still out there.")]));
+  if(stamps.size>=6){ setTimeout(showCelebration,1100); }
+}
+function showCelebration(){
+  $("#celebStamps").innerHTML=ERAS.map(y=>'<div class="cst">'+y+'<br>✓</div>').join("");
+  const gbCount=gbEntries.length-GB_SEED.length;
+  $("#celebStats").innerHTML="📜 Fact cards collected: <b>"+factsSeen.size+"/29</b> · 🐍 Snake best: <b>"+snBest+"</b>"+(gbCount>0?" · 📖 Guestbook signatures by you: <b>"+gbCount+"</b>":"");
+  $("#celebModal").classList.add("on"); confetti(); fanfare();
+}
+$("#celebClose").addEventListener("click",()=>$("#celebModal").classList.remove("on"));
+$("#shareBtn").addEventListener("click",()=>{
+  const txt="🕰️ I just surfed the whole internet — 1995 → 2020 — and collected all 6 Nostalgia Passport stamps. Certified Time Traveler. 📸 pics or it didn't happen: https://hdr2804.github.io/internet-nostalgia-machine/ (poidh #1585)";
+  if(navigator.share){ navigator.share({title:"NOSTALGIA OS",text:txt}).catch(()=>{}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>toast("📋 Copied — paste it anywhere!")).catch(()=>toast("📣 "+txt,6000)); }
+  else toast("📣 "+txt,6000);
 });
 
-/* ---------------- CLOCK ---------------- */
-function tickClock(){ const d=new Date(); const hh=String(d.getHours()).padStart(2,"0"), mm=String(d.getMinutes()).padStart(2,"0"); $("#clock").firstChild.textContent=hh+":"+mm; $("#dateline").textContent=d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
-setInterval(tickClock,5000); tickClock();
+/* ---------------- PIP THE BUDDY ---------------- */
+let pipTimer=null;
+function pipSay(text,sticky){ const p=$("#pip"); if(!started) return; p.classList.add("on"); $("#pipBubble").textContent=text; clearTimeout(pipTimer); if(!sticky) pipTimer=setTimeout(()=>p.classList.remove("on"),7000); }
+$("#pipFace").addEventListener("click",()=>{ beep(1180,0.05,"sine",0.1);
+  if(!stamps.has(era)) pipSay("📎 Mission check: "+MISSIONS[era].text);
+  else pipSay(pick(["📎 "+era+" is stamped. The dial at the bottom takes you anywhere.","📎 Facts collected so far: "+factsSeen.size+" of 29. The Archives hold the rest.","📎 Pics or it didn't happen. That's the whole business model."]));
+});
 
-/* ---------------- BOOT / DIAL-UP ---------------- */
-const bootLines=[["ATZ",300],["ATDT 555-0199 …dialing…",500],["📞 ringing… ringing…",700],["🤝 handshake: shhhhk… KSSSHHHH… beeeeep",900],["CONNECT 56000 / V.90",600],["Verifying username: web_surfer_95 ✓",500],["🌐 You are now ONLINE. Do not pick up the phone.",400]];
-function runBoot(done){ const log=$("#bootLog"), barWrap=$("#bootBarWrap"), bar=$("#bootBar"); log.textContent=""; barWrap.style.display="block"; bar.style.width="0%"; let i=0, txt="";
-  beep(1200,0.09,"square",0.12); noiseBurst(0.2,0.06,0.15);
-  (function next(){ if(i>=bootLines.length){ bar.style.width="100%"; beep(523,0.09); beep(659,0.09,"square",0.15,0.1); beep(784,0.14,"square",0.15,0.2); setTimeout(done,450); return; }
-    const [line,wait]=bootLines[i]; txt+=(txt?"\n":"")+"> "+line; log.textContent=txt; bar.style.width=Math.round((i+1)/bootLines.length*92)+"%";
-    if(i===2){ beep(1400,0.3,"sine",0.1); noiseBurst(0.8,0.14,0.35); noiseBurst(0.5,0.1,1.0); }
-    i++; setTimeout(next,wait); })();
+/* ---------------- VIEWS / NAV ---------------- */
+function showView(name){
+  $$(".view").forEach(v=>v.classList.remove("on"));
+  $("#view-"+name).classList.add("on");
+  $("#dialbar").classList.toggle("on",name==="era");
+  if(name==="era") $("#pip").classList.add("on"); else $("#pip").classList.remove("on");
+  window.scrollTo(0,0);
 }
-function enterDesktop(){ $("#boot").style.display="none"; $("#desktop").style.display="block"; openWin("winBrowser"); setTimeout(()=>openWin("winChat"),350); toast("Welcome to "+era+"! 🕰️ Switch eras from the Start menu."); }
-$("#connectBtn").addEventListener("click",()=>{ ac(); $("#connectBtn").disabled=true; $("#skipBoot").style.display="none"; runBoot(enterDesktop); });
-$("#skipBoot").addEventListener("click",()=>{ ac(); enterDesktop(); });
-$("#smDial").addEventListener("click",()=>{ $("#startMenu").classList.remove("open"); $("#desktop").style.display="none"; $("#boot").style.display="flex"; $("#connectBtn").disabled=false; $("#skipBoot").style.display=""; $("#bootLog").textContent=""; $("#bootBarWrap").style.display="none"; });
+$("#brand").addEventListener("click",()=>{ closeSheet(); showView("home"); });
+$("#footAbout").addEventListener("click",e=>{ e.preventDefault(); openSheet("about"); });
+$("#howBtn").addEventListener("click",()=>{ introStep=0; renderIntro(); $("#introModal").classList.add("on"); });
+$("#muteBtn").addEventListener("click",()=>{ muted=!muted; $("#muteBtn").textContent=muted?"🔇":"🔊"; if(master) master.gain.value=muted?0:0.5; if(muted&&typeof stopTrack==="function") stopTrack(); toast(muted?"🔇 Sound off":"🔊 Sound on"); });
 
-/* ---------------- START MENU / ERA SWITCHING ---------------- */
-$("#startBtn").addEventListener("click",e=>{ e.stopPropagation(); beep(520,0.05); $("#startMenu").classList.toggle("open"); });
-document.addEventListener("click",e=>{ if(!e.target.closest("#startMenu")&&e.target.id!=="startBtn") $("#startMenu").classList.remove("open"); });
-$("#smAll").addEventListener("click",()=>{ ["winBrowser","winChat","winPlayer","winSnake","winGuest","winFacts"].forEach((id,i)=>setTimeout(()=>openWin(id),i*110)); $("#startMenu").classList.remove("open"); });
-$("#muteBtn").addEventListener("click",()=>{ muted=!muted; $("#muteBtn").textContent=muted?"🔇":"🔊"; if(master) master.gain.value=muted?0:0.5; if(muted) stopTrack(); toast(muted?"🔇 Sound off":"🔊 Sound on"); });
-function buildEraGrid(){ const g=$("#eraGrid"); g.innerHTML=""; ERAS.forEach(y=>{ const b=document.createElement("button"); b.className="eraBtn"+(y===era?" cur":""); b.textContent="🕰️ "+y; b.onclick=()=>{ setEra(y); $("#startMenu").classList.remove("open"); }; g.appendChild(b); }); }
-function setEra(y){ era=y; document.body.dataset.era=y; $("#deskEra").textContent=y; $$(".eraName").forEach(el=>el.textContent=y); buildEraGrid(); renderPage(y); renderFacts(); setBuddy(y); if(chatStarted) botSay(pick(ERA_GREET[y]),true); toast("🕰️ Welcome to the internet of "+y); beep(740,0.06); beep(990,0.09,"square",0.14,0.08); }
-function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+/* ---------------- HOME DIAL ---------------- */
+function buildDial(){
+  const d=$("#dial"); d.innerHTML="";
+  ERAS.forEach(y=>{ const b=document.createElement("button"); b.className="eracard"+(y===selectedEra?" sel":"")+(stamps.has(y)?" gotstamp":""); b.dataset.era=y;
+    b.innerHTML='<span class="st">🛂</span><span class="em">'+ERA_EMO[y]+'</span><span class="yr">'+y+'</span><span class="tg">'+ERA_TAG[y]+'</span>';
+    b.onclick=()=>{ selectedEra=y; $$("#dial .eracard").forEach(c=>c.classList.toggle("sel",c.dataset.era===y)); beep(700,0.05); };
+    d.appendChild(b); });
+  const r=$("#dialRow"); r.innerHTML="";
+  ERAS.forEach(y=>{ const b=document.createElement("button"); b.className="dbtn"+(y===era?" cur":"")+(stamps.has(y)?" gotstamp":""); b.dataset.era=y;
+    b.innerHTML='<span class="dst">🛂</span><span class="de">'+ERA_EMO[y]+'</span>'+y;
+    b.onclick=()=>{ if(y!==era) setEra(y,true); };
+    r.appendChild(b); });
+}
+$("#startBtn2").addEventListener("click",()=>{ ac(); startTravel(); });
+
+/* ---------------- DIAL-UP ---------------- */
+const bootLines=[["ATZ",260],["ATDT 555-0199 …dialing…",420],["📞 ringing… ringing…",560],["🤝 handshake: shhhhk… KSSSHHHH… beeeeep",760],["CONNECT 56000 / V.90",480],["Verifying username: time_traveler ✓",420],["🌐 You are now ONLINE. Do not pick up the phone.",340]];
+let dialTimer=null;
+function runDialup(done){
+  const ov=$("#dialup"); ov.classList.add("on");
+  const log=$("#bootLog"), bar=$("#bootBar"); log.textContent=""; bar.style.width="0%";
+  let i=0, txt=""; beep(1200,0.09,"square",0.12); noiseBurst(0.2,0.06,0.15);
+  const finish=()=>{ ov.classList.remove("on"); if(dialTimer){ clearTimeout(dialTimer); dialTimer=null; } done(); };
+  $("#dialSkip").onclick=finish;
+  (function next(){ if(i>=bootLines.length){ bar.style.width="100%"; beep(523,0.09); beep(659,0.09,"square",0.15,0.1); beep(784,0.14,"square",0.15,0.2); dialTimer=setTimeout(finish,420); return; }
+    const [line,wait]=bootLines[i]; txt+=(txt?"\n":"")+"> "+line; log.textContent=txt; bar.style.width=Math.round((i+1)/bootLines.length*94)+"%";
+    if(i===2){ beep(1400,0.3,"sine",0.1); noiseBurst(0.8,0.13,0.3); noiseBurst(0.5,0.09,0.9); }
+    i++; dialTimer=setTimeout(next,wait); })();
+}
+
+/* ---------------- INTRO ---------------- */
+const INTRO=[
+ ["🕰️","Welcome, time traveler!","You're about to surf 25 years of internet history in one machine. It takes about 10 seconds to learn — promise."],
+ ["🎯","Every era has ONE mission","Sign a guestbook. Nudge a buddy. Beat a snake. Each mission is small, silly, and right there on the era's screen."],
+ ["🛂","Collect all 6 stamps","Finish a mission, earn the era's passport stamp. Collect all six — 1995 to 2020 — and become a CERTIFIED TIME TRAVELER."]];
+let introStep=0, introAfter=null;
+function renderIntro(){ const [e,t,x]=INTRO[introStep]; $("#introEmoji").textContent=e; $("#introTitle").textContent=t; $("#introText").textContent=x; $("#introNext").textContent=introStep>=2?"▶ Let's go!":"Next →"; $("#introDots").textContent=INTRO.map((_,i)=>i===introStep?"●":"○").join(" "); }
+function closeIntro(){ $("#introModal").classList.remove("on"); introSeen=true; try{ localStorage.setItem("nos_intro_seen","1"); }catch(e){} if(introAfter){ const f=introAfter; introAfter=null; f(); } }
+$("#introNext").addEventListener("click",()=>{ beep(760,0.05); if(introStep>=2) closeIntro(); else { introStep++; renderIntro(); } });
+$("#introSkip").addEventListener("click",closeIntro);
+
+function startTravel(){
+  runDialup(()=>{
+    started=true;
+    const go=()=>{ setEra(selectedEra,false); showView("era"); pipSay("📎 Welcome to "+selectedEra+"! Your mission is in the yellow card up top. Tap ▶ DO IT and the stamp is yours."); };
+    if(!introSeen){ introStep=0; renderIntro(); introAfter=go; $("#introModal").classList.add("on"); }
+    else go();
+  });
+}
+
+/* ---------------- ERA SWITCHING ---------------- */
+function setEra(y,animate){
+  era=y; document.body.dataset.era=y;
+  $$(".eraName").forEach(el=>el.textContent=y);
+  $$("#dialRow .dbtn").forEach(b=>b.classList.toggle("cur",b.dataset.era===y));
+  $("#eraYear").textContent=y; $("#eraTag").textContent=ERA_TAG[y];
+  renderPage(y); renderFactChips(); renderMission(); setBuddy(y);
+  if(started){
+    if(animate){ const v=$("#vhs"); $("#vhsText").textContent="⏪ REWINDING TO "+y+"…"; v.classList.remove("on"); void v.offsetWidth; v.classList.add("on"); noiseBurst(0.4,0.07); setTimeout(()=>v.classList.remove("on"),600); }
+    beep(740,0.06); beep(990,0.09,"square",0.13,0.08);
+    toast("🕰️ Welcome to the internet of "+y);
+    setTimeout(()=>pipSay("📎 "+pick(PIP_QUIPS[y])),650);
+    if(chatStarted) setTimeout(()=>botSay(pick(ERA_GREET[y]),true),900);
+    maybeAutoFact(y);
+  }
+}
+function renderMission(){
+  const m=MISSIONS[era], done=stamps.has(era);
+  $("#missionIcon").textContent=done?"🛂":m.icon;
+  $("#missionEra").textContent=era;
+  $("#missionText").innerHTML=done?'<span class="mdone">✅ STAMP COLLECTED — this era is in your passport. Explore freely, traveler.</span>':esc(m.text);
+  const b=$("#missionDo"); b.textContent=done?"✔ DONE":"▶ DO IT"; b.classList.toggle("done",done);
+}
+$("#missionDo").addEventListener("click",()=>{
+  if(stamps.has(era)){ toast("🛂 "+era+" is already stamped — "+stamps.size+"/6 collected."); return; }
+  const toy=MISSIONS[era].toy; beep(660,0.05);
+  if(toy==="page"){ $("#pageFrame").scrollIntoView({behavior:"smooth",block:"center"}); toast("👇 It's right here on this era's page — go on, press the thing."); }
+  else openSheet(toy);
+});
+
+/* ---------------- SHEETS ---------------- */
+function openSheet(name){
+  $("#sheetWrap").classList.add("on");
+  $$(".sheet").forEach(s=>s.classList.remove("on"));
+  const sh=$("#sheet-"+name); if(sh) sh.classList.add("on");
+  if(name==="chat"&&!chatStarted) startChat();
+  if(name==="player"&&typeof drawVizIdle==="function") drawVizIdle();
+  beep(600,0.04,"square",0.08);
+}
+function closeSheet(){
+  $("#sheetWrap").classList.remove("on");
+  $$(".sheet").forEach(s=>s.classList.remove("on"));
+  if(typeof stopTrack==="function") stopTrack();
+  if(typeof stopSnake==="function") stopSnake();
+}
+$$("[data-close-sheet]").forEach(b=>b.addEventListener("click",closeSheet));
+$("#sheetWrap").addEventListener("click",e=>{ if(e.target.id==="sheetWrap") closeSheet(); });
+$$(".toy").forEach(t=>t.addEventListener("click",()=>openSheet(t.dataset.sheet)));
+/* compatibility shim: era pages were written for the old window manager */
+function openWin(id){ const map={winChat:"chat",winGuest:"guest",winPlayer:"player",winFacts:"facts",winAbout:"about",winSnake:"snake"}; if(id==="winBrowser"){ closeSheet(); $("#pageFrame").scrollIntoView({behavior:"smooth"}); return; } const s=map[id]; if(s) openSheet(s); }
+
+/* ---------------- FACT CARDS ---------------- */
+let factTotal=0;
+function renderFactChips(){
+  const list=FACTS[era]; $("#factChips").innerHTML="";
+  list.forEach((f,i)=>{ const key=era+"-"+i; const b=document.createElement("button"); b.className="fchip"+(factsSeen.has(key)?" got":""); b.textContent=(factsSeen.has(key)?"✅ ":"📜 ")+f[0]; b.onclick=()=>openFact(era,i); $("#factChips").appendChild(b); });
+  $("#factCount").textContent=factsSeen.size+"/29 COLLECTED";
+}
+let autoFactDone=new Set();
+function maybeAutoFact(y){ if(autoFactDone.has(y)) return; autoFactDone.add(y); const key=y+"-0"; if(factsSeen.has(key)) return; let tries=0;
+  const attempt=()=>{ if(era!==y||!$("#view-era").classList.contains("on")) return;
+    if($("#sheetWrap").classList.contains("on")||document.querySelector(".modalWrap.on")){ if(++tries<=5) setTimeout(attempt,1500); return; }
+    openFact(y,0,true); };
+  setTimeout(attempt,1600); }
+function openFact(y,i,auto){
+  const f=FACTS[y][i]; const key=y+"-"+i; const isNew=!factsSeen.has(key);
+  $("#factDate").textContent="📅 "+f[0]+" · "+y;
+  $("#factText").textContent=f[1];
+  const a=$("#factSrc"); a.href=f[2];
+  $("#factProg").textContent=isNew?"A new card for your collection!":"Already in your collection · "+factsSeen.size+"/29 collected";
+  $("#factClose").textContent=isNew?"📥 Collect it!":"Close";
+  $("#factModal").classList.add("on");
+  $("#factClose").onclick=()=>{ $("#factModal").classList.remove("on"); if(isNew){ factsSeen.add(key); saveState(); renderFactChips(); renderFacts(); beep(880,0.06); beep(1174,0.1,"square",0.12,0.07); if(!auto) toast("📜 Fact card collected! "+factsSeen.size+"/29"); } };
+}
 </script>
 
 <script>
@@ -384,7 +679,7 @@ const FACTS={
 "1999":[
  ["Jan 28, 1999","Yahoo! announces it will buy GeoCities for ~$3.6 billion in stock — neighbourhoods of hand-built homepages are suddenly Wall Street gold.","https://en.wikipedia.org/wiki/GeoCities"],
  ["Jun 1, 1999","Napster launches from a Northeastern dorm room. MP3 sharing — and the music industry's panic — will never be the same.","https://en.wikipedia.org/wiki/Napster"],
- ["Jul 22, 1999","MSN Messenger launches. The nudge era begins. (Try the ⚡ button in Chat Buddy.)","https://en.wikipedia.org/wiki/MSN_Messenger"],
+ ["Jul 22, 1999","MSN Messenger launches. The nudge era begins. (Try the ⚡ Nudge button in Chat Buddy.)","https://en.wikipedia.org/wiki/MSN_Messenger"],
  ["Aug 23, 1999","Blogger launches at Pyra Labs, handing everyone a printing press called a 'weblog'.","https://en.wikipedia.org/wiki/Blogger_(service)"],
  ["1999","The Hampster Dance — rows of animated hamsters on a GeoCities page — becomes one of the first true viral web memes.","https://en.wikipedia.org/wiki/Hampster_Dance"]],
 "2003":[
@@ -410,8 +705,12 @@ const FACTS={
  ["Sep 2020","Among Us — released quietly in 2018 — explodes to hundreds of millions of players. Everything is suddenly 'sus'.","https://en.wikipedia.org/wiki/Among_Us"],
  ["2020","Quarantine internet: sourdough starters, Animal Crossing islands, and livestreamed everything. The web becomes the outside.","https://en.wikipedia.org/wiki/Impact_of_the_COVID-19_pandemic_on_the_Internet"]]
 };
-function renderFacts(){ const b=$("#factsBody"); const rows=FACTS[era].map(f=>'<tr><td style="white-space:nowrap;font-weight:bold">'+f[0]+'</td><td>'+f[1]+' <a href="'+f[2]+'" target="_blank" rel="noopener">[source]</a></td></tr>').join("");
- b.innerHTML='<h2 style="margin:2px 0 8px">🗂️ The internet of '+era+', as it actually happened</h2><table class="facts">'+rows+'</table><p class="srcline">Facts drawn from the linked Wikipedia histories — open a source to check our homework. Switch eras from the 🕰️ Start menu and the archives travel with you.</p>'; }
+factTotal=Object.values(FACTS).reduce((n,a)=>n+a.length,0);
+function renderFacts(){
+  const b=$("#factsBody"); let html='<h2 style="margin:2px 0 4px">🗂️ The internet, as it actually happened</h2><p class="srcline" style="margin:0 0 8px">All '+factTotal+' facts, drawn from the linked Wikipedia histories — open a source to check our homework. Tap the 📜 chips on each era screen to collect them as cards ('+factsSeen.size+'/'+factTotal+' collected so far).</p>';
+  ERAS.forEach(y=>{ html+='<h3>'+ERA_EMO[y]+' '+y+'</h3><table class="facts">'+FACTS[y].map((f,i)=>'<tr><td style="white-space:nowrap;font-weight:bold">'+f[0]+(factsSeen.has(y+"-"+i)?'<br>✅':'')+'</td><td>'+f[1]+' <a href="'+f[2]+'" target="_blank" rel="noopener">[source]</a></td></tr>').join("")+'</table>'; });
+  b.innerHTML=html;
+}
 </script>
 
 <script>
@@ -420,7 +719,7 @@ const URLS={"1995":"http://www.geocities.com/SiliconValley/1995/index.html","199
 let visits=1042; try{ visits=parseInt(localStorage.getItem("nos_visits")||"1042",10)+1; localStorage.setItem("nos_visits",String(visits)); }catch(e){}
 function counterHTML(){ return '<span class="counter">'+String(visits).padStart(6,"0").split("").map(d=>"<span>"+d+"</span>").join("")+"</span>"; }
 function ring(cur){ const i=ERAS.indexOf(cur); const prev=ERAS[(i+ERAS.length-1)%ERAS.length], next=ERAS[(i+1)%ERAS.length];
- return '<div class="ring"><b>🔗 The Nostalgia WebRing:</b><button onclick="setEra(\''+prev+'\')">« '+prev+'</button><button onclick="setEra(\''+pick(ERAS.filter(e=>e!==cur))+'\')">🎲 random era</button><button onclick="setEra(\''+next+'\')">'+next+' »</button><span style="font-size:12px">the webring IS the time machine</span></div>'; }
+ return '<div class="ring"><b>🔗 The Nostalgia WebRing:</b><button onclick="setEra(\''+prev+'\',true)">« '+prev+'</button><button onclick="setEra(\''+pick(ERAS.filter(e=>e!==cur))+'\',true)">🎲 random era</button><button onclick="setEra(\''+next+'\',true)">'+next+' »</button><span style="font-size:12px">the webring IS the time machine</span></div>'; }
 function factBox(y,a,b){ const f=FACTS[y]; return '<div class="factbox"><b>📅 Meanwhile, in real '+y+':</b><br>• '+f[a][1]+' <a href="'+f[a][2]+'" target="_blank" rel="noopener">[source]</a><br>• '+f[b][1]+' <a href="'+f[b][2]+'" target="_blank" rel="noopener">[source]</a></div>'; }
 
 const PAGES={
@@ -434,7 +733,7 @@ const PAGES={
  +'<hr><p style="font-size:13px">This page is Y2K compliant (probably). No cookies. No tracking. Just vibes and a hit counter.<br>Made with &lt;TABLE&gt; layouts and pure spite.</p>'
  + factBox("1995",0,2) + ring("1995") +'</div>',
 
-"1999":()=>'<div class="pg" style="background:#000 url(\'\');background-image:radial-gradient(1px 1px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 90px 80px,#0ff 50%,transparent 51%),radial-gradient(2px 2px at 160px 40px,#f0f 50%,transparent 51%);background-size:200px 120px;color:#39ff14;font-family:\'Comic Sans MS\',cursive;text-align:center">'
+"1999":()=>'<div class="pg" style="background:#000;background-image:radial-gradient(1px 1px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 90px 80px,#0ff 50%,transparent 51%),radial-gradient(2px 2px at 160px 40px,#f0f 50%,transparent 51%);background-size:200px 120px;color:#39ff14;font-family:\'Comic Sans MS\',cursive;text-align:center">'
  +'<h1 style="color:#ff00c8;font-size:32px;text-shadow:0 0 12px #ff00c8;margin:10px 0 0">xX_ DrAgOn LaIr _Xx</h1>'
  +'<p style="color:#00e5ff">~*~ est. 1999 · Area51/Dungeon ~*~</p>'
  +'<p style="font-size:20px">🐉🔥🐉🔥🐉</p>'
@@ -457,32 +756,34 @@ const PAGES={
 
 "2007":()=>'<div class="pg" style="background:#f4f4f4;font-family:Arial,sans-serif;color:#111">'
  +'<div style="background:#202020;color:#fff;padding:9px 12px;border-radius:6px;font-weight:bold">▶️ ViewTube <span style="font-weight:normal;color:#bbb">— Broadcast Yourself</span></div>'
- +'<div style="background:#000;border-radius:8px;margin-top:12px;padding:26px 10px;text-align:center;color:#fff"><div id="vidFrame" style="font-size:64px">🐈</div><div id="vidTitle" style="font-weight:bold;margin-top:6px">Keyboard Cat — ORIGINAL (2007)</div><div style="background:#333;height:8px;border-radius:4px;margin:14px 8px 4px"><div id="vidBar" style="background:#f00;height:8px;border-radius:4px;width:0%"></div></div><button onclick="vidPlay(this)" style="padding:9px 26px;font-size:16px;font-weight:bold;border-radius:20px;border:none;background:#f00;color:#fff;cursor:pointer">▶ PLAY</button><div style="color:#aaa;font-size:12px;margin-top:6px">12,483,201 views · ⭐⭐⭐⭐⭐ (4,096 ratings)</div></div>'
+ +'<div style="background:#000;border-radius:8px;margin-top:12px;padding:26px 10px;text-align:center;color:#fff"><div id="vidFrame" style="font-size:64px">🐈</div><div id="vidTitle" style="font-weight:bold;margin-top:6px">Keyboard Cat — ORIGINAL (2007)</div><div style="background:#333;height:8px;border-radius:4px;margin:14px 8px 4px"><div id="vidBar" style="background:#f00;height:8px;border-radius:4px;width:0%"></div></div><button onclick="vidPlay(this)" style="padding:12px 28px;font-size:16px;font-weight:bold;border-radius:20px;border:none;background:#f00;color:#fff;cursor:pointer;min-height:48px">▶ PLAY</button><div style="color:#aaa;font-size:12px;margin-top:6px">12,483,201 views · ⭐⭐⭐⭐⭐ (4,096 ratings)</div></div>'
  +'<p><b>Up next:</b> 🎸 "Chocolate Rain" (original) · 🕺 Evolution of Dance · 👶 Charlie bit my finger · 🎹 <a href="#" onclick="rickBtn(this);return false">Totally not a rickroll (trust me)</a></p>'
  +'<p style="font-size:13px;color:#555">Comments are a lawless frontier. The like button does not exist yet — you get 5 stars and you\'ll like it.</p>'
  + factBox("2007",0,3) + ring("2007") +'</div>',
 
 "2012":()=>'<div class="pg" style="background:#e9ebee;font-family:\'Helvetica Neue\',Arial,sans-serif;color:#141823">'
  +'<div style="background:#3b5998;color:#fff;padding:9px 12px;border-radius:6px;font-weight:bold;font-size:17px">friendbook <span style="font-weight:normal;font-size:12px">— 955 million friends and counting</span></div>'
- +'<div style="background:#fff;border:1px solid #ccd;border-radius:6px;padding:11px 13px;margin-top:11px"><b>🇰🇷 PSY</b> <span style="color:#888">· 2 hrs</span><br>OPPAN GANGNAM STYLE! 🐎💃 thanks for ONE BILLION views!!<br><button onclick="likeBtn(this)" style="margin-top:7px;padding:5px 14px;border-radius:14px;border:1px solid #ccd;background:#f5f6f7;cursor:pointer">👍 Like · <span>1,000,000,000</span></button></div>'
- +'<div style="background:#fff;border:1px solid #ccd;border-radius:6px;padding:11px 13px;margin-top:9px"><b>📸 instaDaily</b> <span style="color:#888">· 5 hrs</span><br>we got acquired by friendbook for $1,000,000,000. brunch photos are now a currency. 🥞📷<br><button onclick="likeBtn(this)" style="margin-top:7px;padding:5px 14px;border-radius:14px;border:1px solid #ccd;background:#f5f6f7;cursor:pointer">👍 Like · <span>13</span></button></div>'
- +'<div style="background:#fff;border:1px solid #ccd;border-radius:6px;padding:11px 13px;margin-top:9px"><b>👉 The Poke Wars</b> <span style="color:#888">· ongoing</span><br>You have been poked 47 times. Poke back or perish.<br><button onclick="pokeBtn(this)" style="margin-top:7px;padding:5px 14px;border-radius:14px;border:1px solid #ccd;background:#f5f6f7;cursor:pointer">👉 Poke back</button></div>'
+ +'<div style="background:#fff;border:1px solid #ccd;border-radius:6px;padding:11px 13px;margin-top:11px"><b>🇰🇷 PSY</b> <span style="color:#888">· 2 hrs</span><br>OPPAN GANGNAM STYLE! 🐎💃 thanks for ONE BILLION views!!<br><button onclick="likeBtn(this)" style="margin-top:7px;padding:9px 16px;border-radius:14px;border:1px solid #ccd;background:#f5f6f7;cursor:pointer;min-height:44px">👍 Like · <span>1,000,000,000</span></button></div>'
+ +'<div style="background:#fff;border:1px solid #ccd;border-radius:6px;padding:11px 13px;margin-top:9px"><b>📸 instaDaily</b> <span style="color:#888">· 5 hrs</span><br>we got acquired by friendbook for $1,000,000,000. brunch photos are now a currency. 🥞📷<br><button onclick="likeBtn(this)" style="margin-top:7px;padding:9px 16px;border-radius:14px;border:1px solid #ccd;background:#f5f6f7;cursor:pointer;min-height:44px">👍 Like · <span>13</span></button></div>'
+ +'<div style="background:#fff;border:1px solid #ccd;border-radius:6px;padding:11px 13px;margin-top:9px"><b>👉 The Poke Wars</b> <span style="color:#888">· ongoing</span><br>You have been poked 47 times. Poke back or perish.<br><button onclick="pokeBtn(this)" style="margin-top:7px;padding:9px 16px;border-radius:14px;border:1px solid #ccd;background:#f5f6f7;cursor:pointer;min-height:44px">👉 Poke back</button></div>'
  + factBox("2012",0,2) + ring("2012") +'</div>',
 
 "2020":()=>'<div class="pg" style="background:#0b0b12;color:#f2f2f7;font-family:system-ui,sans-serif">'
  +'<div style="font-weight:bold;font-size:18px">🎵 tokfeed <span style="color:#25f4ee">For You</span></div>'
- +'<div style="background:linear-gradient(135deg,#1b1035,#0d2b2e);border:1px solid #333;border-radius:14px;padding:14px;margin-top:11px">🕺 <b>@quarantine_dancer</b><br>day 47 of lockdown. learned this dance instead of sourdough.<br><button onclick="likeBtn(this)" style="margin-top:8px;padding:6px 15px;border-radius:16px;border:1px solid #444;background:#17171f;color:#fff;cursor:pointer">❤️ · <span>2,400,000</span></button></div>'
- +'<div style="background:#17171f;border:1px solid #333;border-radius:14px;padding:14px;margin-top:9px">📹 <b>zoom_class_of_2020</b><br><span style="font-size:26px">🧑‍🏫 🧑‍🎓 😴 🐱 🧑‍💻 🔇</span><br>you are muted. you are ALWAYS muted.<br><button onclick="toast(\'🔇 You unmuted to say \\\'you\\\'re on mute\\\' — peak 2020.\')" style="margin-top:8px;padding:6px 15px;border-radius:16px;border:1px solid #444;background:#23232e;color:#fff;cursor:pointer">🔇 Unmute</button></div>'
- +'<div style="background:#17171f;border:1px solid #333;border-radius:14px;padding:14px;margin-top:9px">🚀 <b>among_scholars</b><br>emergency meeting: someone vented in electrical and it wasn\'t the wifi this time.<br><button onclick="toast(\'🔴 EMERGENCY MEETING — the imposter is sus. It was always the imposter.\')" style="margin-top:8px;padding:6px 15px;border-radius:16px;border:1px solid #444;background:#7c1d1d;color:#fff;cursor:pointer">🔴 EMERGENCY MEETING</button></div>'
+ +'<div style="background:linear-gradient(135deg,#1b1035,#0d2b2e);border:1px solid #333;border-radius:14px;padding:14px;margin-top:11px">🕺 <b>@quarantine_dancer</b><br>day 47 of lockdown. learned this dance instead of sourdough.<br><button onclick="likeBtn(this)" style="margin-top:8px;padding:9px 16px;border-radius:16px;border:1px solid #444;background:#17171f;color:#fff;cursor:pointer;min-height:44px">❤️ · <span>2,400,000</span></button></div>'
+ +'<div style="background:#17171f;border:1px solid #333;border-radius:14px;padding:14px;margin-top:9px">📹 <b>zoom_class_of_2020</b><br><span style="font-size:26px">🧑‍🏫 🧑‍🎓 😴 🐱 🧑‍💻 🔇</span><br>you are muted. you are ALWAYS muted.<br><button onclick="unmuteBtn()" style="margin-top:8px;padding:9px 16px;border-radius:16px;border:1px solid #444;background:#23232e;color:#fff;cursor:pointer;min-height:44px">🔇 Unmute</button></div>'
+ +'<div style="background:#17171f;border:1px solid #333;border-radius:14px;padding:14px;margin-top:9px">🚀 <b>among_scholars</b><br>emergency meeting: someone vented in electrical and it wasn\'t the wifi this time.<br><button onclick="meetingBtn()" style="margin-top:8px;padding:10px 18px;border-radius:16px;border:1px solid #444;background:#7c1d1d;color:#fff;cursor:pointer;min-height:48px;font-weight:bold">🔴 EMERGENCY MEETING</button></div>'
  + factBox("2020",0,1) + ring("2020") +'</div>'
 };
 let vidTimer=null;
 function vidPlay(btn){ if(vidTimer){ clearInterval(vidTimer); vidTimer=null; btn.textContent="▶ PLAY"; return; } btn.textContent="⏸ PAUSE"; const frames=["🐈","🎹","🐈‍⬛","🎶","🐱","🎵","🐈","🎹✨"]; let f=0,p=0; const fr=$("#vidFrame"), bar=$("#vidBar"); vidTimer=setInterval(()=>{ fr.textContent=frames[f++%frames.length]; p+=2.5; if(bar) bar.style.width=Math.min(p,100)+"%"; beep(300+Math.random()*500,0.05,"square",0.05); if(p>=100){ clearInterval(vidTimer); vidTimer=null; btn.textContent="↻ REPLAY"; toast("📼 12,483,202 views now. You were one of them."); } },160); }
 function rickBtn(){ toast("🎵 Never gonna give you up… you have been RICKROLLED (est. 2007)"); [392,440,523,440,659].forEach((f,i)=>beep(f,0.16,"square",0.12,i*0.17)); }
-function likeBtn(b){ const s=b.querySelector("span"); s.textContent=(parseInt(s.textContent.replace(/,/g,""),10)+1).toLocaleString("en-US"); b.style.transform="scale(1.12)"; setTimeout(()=>b.style.transform="",150); beep(980,0.05,"sine",0.1); }
-function pokeBtn(b){ b.textContent="👉 Poked! (48 and counting)"; toast("👉 You poked back. The war continues."); beep(500,0.06); }
+function likeBtn(b){ const s=b.querySelector("span"); if(s) s.textContent=(parseInt(s.textContent.replace(/,/g,""),10)+1).toLocaleString("en-US"); b.style.transform="scale(1.12)"; setTimeout(()=>b.style.transform="",150); beep(980,0.05,"sine",0.1); if(era==="2012") earnStamp("2012"); }
+function pokeBtn(b){ b.textContent="👉 Poked! (48 and counting)"; toast("👉 You poked back. The war continues."); beep(500,0.06); if(era==="2012") earnStamp("2012"); }
+function unmuteBtn(){ toast("🔇 You unmuted to say 'you're on mute' — peak 2020."); beep(700,0.06); }
+function meetingBtn(){ toast("🔴 EMERGENCY MEETING — the imposter is sus. It was always the imposter."); noiseBurst(0.3,0.12); beep(440,0.2,"sawtooth",0.1); if(era==="2020") earnStamp("2020"); }
 function renderPage(y){ $("#addrBar").value=URLS[y]; if(vidTimer){ clearInterval(vidTimer); vidTimer=null; } $("#pageFrame").innerHTML=PAGES[y](); }
-$("#goBtn").addEventListener("click",()=>{ beep(700,0.05); renderPage(era); toast("🔄 Reloaded the "+era+" web. It\'s exactly as you left it."); });
+$("#goBtn").addEventListener("click",()=>{ beep(700,0.05); renderPage(era); toast("🔄 Reloaded the "+era+" web. It's exactly as you left it."); });
 $("#homeBtn").addEventListener("click",()=>{ beep(700,0.05); renderPage(era); });
 </script>
 
@@ -499,7 +800,7 @@ const ERA_GREET={
 const BOT_RULES=[
  [/rick|astley|never gonna/i,["never gonna give u up, never gonna let u down 🎵 …wait. did i just rickroll MYSELF"]],
  [/napster|mp3|download/i,["i've been downloading ONE song since tuesday. 94% done. if anyone picks up the phone i will simply pass away","limewire gave my family computer 40 viruses and ONE perfect mp3. worth it"]],
- [/game|snake|play/i,["SNAKE is right there on the desktop. my high score is unbeatable (it is very beatable)","games?? in THIS economy of attention?? yes. snake. desktop. go."]],
+ [/game|snake|play/i,["SNAKE is in the Toys row. my high score is unbeatable (it is very beatable)","games?? in THIS economy of attention?? yes. snake. toys row. go."]],
  [/meme|lol|funny/i,["a cat asking for a cheezburger is the pinnacle of comedy and i will not be taking questions","my favourite meme is the one where the hamster dances. thats it. thats the whole internet"]],
  [/phone|iphone|mobile/i,["my phone has an antenna i have to pull out. PULL OUT. like a sword","texting costs 10 cents a message so this friendship is costing me a fortune"]],
  [/school|work|homework/i,["i told my teacher the printer ate my homework. the printer is a dot matrix. it eats everything","encarta said it's fine so it's fine"]],
@@ -507,10 +808,9 @@ const BOT_RULES=[
  [/internet|web|online/i,["the internet is just other people's computers and broken guestbooks and i love it here","sometimes i open a website and it plays music at me and i respect the audacity"]],
  [/hi|hey|hello|yo\b/i,["heyyy","hiii. u caught me mid-download","yo. what's good in ur timezone"]],
  [/bye|gtg|brb/i,["brb means never in 3-5 business days. bye!!","gtg mom needs the phone BYE"]] ];
-const BOT_FALLBACK=["lol. anyway have u signed the guestbook yet. it's legally binding","brb downloading more RAM","that's SO random. tell me more but faster, the meter is running","*away message voice* i am not here right now. i am simply vibing in another window","did u try turning the decade off and on again? the Start menu has eras. USE THE ERAS"];
+const BOT_FALLBACK=["lol. anyway have u signed the guestbook yet. it's legally binding","brb downloading more RAM","that's SO random. tell me more but faster, the meter is running","*away message voice* i am not here right now. i am simply vibing in another era","did u try turning the decade off and on again? the era dial at the bottom. USE THE DIAL"];
 let chatStarted=false, botBusy=false;
 function setBuddy(y){ $("#buddyName").textContent=BUDDIES[y]; }
-function esc(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function chatAdd(cls,who,text){ const log=$("#chatLog"); const d=document.createElement("div"); d.className=cls; d.innerHTML="<b>"+esc(who)+":</b> <span class='bub'>"+esc(text)+"</span>"; log.appendChild(d); log.scrollTop=log.scrollHeight; }
 function chatSys(t){ const log=$("#chatLog"); const d=document.createElement("div"); d.className="sys"; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; }
 function botSay(text,sys){ if(sys) chatSys("— "+BUDDIES[era]+" has entered the "+era+" chat —"); chatAdd("bot",BUDDIES[era],text); beep(1150,0.06,"sine",0.1); beep(1560,0.07,"sine",0.1,0.07); }
@@ -520,7 +820,7 @@ function botReply(userText){ if(botBusy) return; botBusy=true; const tr=$("#typi
 function sendChat(){ const inp=$("#chatInput"); const v=inp.value.trim(); if(!v) return; inp.value=""; chatAdd("me","You",v); beep(880,0.05,"sine",0.09); botReply(v); }
 $("#chatSend").addEventListener("click",sendChat);
 $("#chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); });
-$("#nudgeBtn").addEventListener("click",()=>{ const w=$("#winChat"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake"); noiseBurst(0.25,0.16); chatSys("⚡ You sent a nudge!"); setTimeout(()=>botSay(pick(["HEY. rude. effective, but rude.","⚡⚡⚡ my whole WINDOW shook. this is the future of communication","a nudge?? in this decade?? iconic behaviour tbh"])),700); });
+$("#nudgeBtn").addEventListener("click",()=>{ const w=$("#sheet-chat"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake"); noiseBurst(0.25,0.16); chatSys("⚡ You sent a nudge!"); if(era==="1999") earnStamp("1999"); setTimeout(()=>botSay(pick(["HEY. rude. effective, but rude.","⚡⚡⚡ my whole WINDOW shook. this is the future of communication","a nudge?? in this decade?? iconic behaviour tbh"])),700); });
 
 /* ---------------- GUESTBOOK ---------------- */
 const GB_SEED=[
@@ -528,11 +828,13 @@ const GB_SEED=[
  ["DrAgOnKiD99","dragon lair sent me. 10/10 would guestbook again 🐉","Jun 1999"],
  ["Sk8rBoi88","signing every guestbook on the webring until someone stops me","Nov 2003"],
  ["keyboardcat_fan","play me off, guestbook cat 🎹🐈","May 2007"],
- ["instaDaily","this guestbook is so retro it\'s basically a filter now","Sep 2012"],
- ["sus_astronaut","the guestbook was the imposter all along 📮","Oct 2020"]];
+ ["instaDaily","this guestbook is so retro it's basically a filter now","Sep 2012"],
+ ["sus_astronaut","the guestbook was the imposter all along 📮","Oct 2020"],
+ ["ur_mom_1998","whoever keeps tying up the phone line with this 'internet' — dinner is at six","Mar 1998"],
+ ["xX_webmaster_Xx","i have viewed the source. i have seen things you people wouldn't believe","Jan 2000"]];
 let gbEntries=[]; try{ gbEntries=JSON.parse(localStorage.getItem("nos_guestbook")||"null")||GB_SEED.slice(); }catch(e){ gbEntries=GB_SEED.slice(); }
 function renderGB(){ const g=$("#gbList"); g.innerHTML=gbEntries.map(e=>'<div class="gbEntry"><b>'+esc(e[0])+'</b> <span class="when">· '+esc(e[2])+'</span><br>'+esc(e[1])+'</div>').join(""); g.scrollTop=g.scrollHeight; }
-$("#gbForm").addEventListener("submit",e=>{ e.preventDefault(); const n=$("#gbName").value.trim()||"anonymous_surfer"; const m=$("#gbMsg").value.trim(); if(!m){ toast("✍️ Write something first — future historians are watching."); return; } const when=new Date().toLocaleDateString(undefined,{month:"short",year:"numeric"}); gbEntries.push([n,m,when]); try{ localStorage.setItem("nos_guestbook",JSON.stringify(gbEntries)); }catch(err){} $("#gbMsg").value=""; renderGB(); beep(660,0.06); beep(990,0.08,"square",0.12,0.07); toast("📖 Signed! Your words are now part of internet history."); });
+$("#gbForm").addEventListener("submit",e=>{ e.preventDefault(); const n=$("#gbName").value.trim()||"anonymous_surfer"; const m=$("#gbMsg").value.trim(); if(!m){ toast("✍️ Write something first — future historians are watching."); return; } const when=new Date().toLocaleDateString(undefined,{month:"short",year:"numeric"}); gbEntries.push([n,m,when]); try{ localStorage.setItem("nos_guestbook",JSON.stringify(gbEntries)); }catch(err){} $("#gbMsg").value=""; renderGB(); beep(660,0.06); beep(990,0.08,"square",0.12,0.07); toast("📖 Signed! Your words are now part of internet history."); if(era==="1995") earnStamp("1995"); });
 renderGB();
 
 /* ---------------- TUNEAMP PLAYER (WebAudio chiptunes) ---------------- */
@@ -543,7 +845,7 @@ const TRACKS=[
  {name:"Hamster Dance (tribute)",mel:"A4 A4 C5 D5 E5 D5 C5 A4 A4 A4 C5 D5 E5 G5 E5 - A4 A4 C5 D5 E5 D5 C5 D5 E5 D5 C5 A4 G4 A4 - - -",bass:"A2 - A2 - A2 - A2 - F3 - G3 - A2 - A2 - A2 - A2 - A2 - F3 - G3 - A2 - - -"},
  {name:"Modem Jazz Café",mel:"E4 - G4 B4 - A4 G4 E4 - D4 E4 G4 - - - - A4 - C5 A4 - G4 E4 D4 - E4 - - - - - - -",bass:"E2 - - - A2 - - - E2 - - - B3 - - - A2 - - - G2 - - - E2 - - - - - - -"},
  {name:"Rickroll (8-bit, sorry)",mel:"G4 A4 C5 A4 E5 - D5 - G4 A4 C5 A4 D5 - C5 - G4 A4 C5 A4 C5 D5 B4 G4 A4 - - - - - - - -",bass:"C2 - - - F3 - - - C2 - - - G2 - - - C2 - - - F3 - G2 - C2 - - - - - - -"}];
-let plIdx=0, plPlaying=false, plStep=0, plTimer=null, plStart=0, analyser=null;
+let plIdx=0, plPlaying=false, plStep=0, plTimer=null, analyser=null, plPlaySecs=0;
 function renderPlist(){ $("#plist").innerHTML=TRACKS.map((t,i)=>'<div class="'+(i===plIdx?"cur":"")+'" data-i="'+i+'">🎵 '+esc(t.name)+'</div>').join(""); $$("#plist div").forEach(d=>d.onclick=()=>{ plIdx=parseInt(d.dataset.i,10); plStep=0; renderPlist(); updateLCD(); if(plPlaying) restartTrackClock(); }); }
 function updateLCD(){ $("#lcdTrack").textContent="♪ "+TRACKS[plIdx].name; }
 function noteFreq(tok){ return N[tok]||0; }
@@ -551,7 +853,7 @@ function scheduleStep(){ const c=actx; if(!c||!plPlaying) return; const tr=TRACK
  const mk=(freq,type,vol,dur)=>{ if(!freq) return; const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.connect(g); if(analyser){ g.connect(analyser); } g.connect(master); o.start(t); o.stop(t+dur+0.02); };
  mk(noteFreq(mel[s]),"square",0.11,0.16); mk(noteFreq(bass[s]),"triangle",0.14,0.2);
  $("#lcdTime").textContent="WebAudio chiptune engine · step "+(s+1)+"/"+len+" · "+TRACKS[plIdx].name;
- plStep++; }
+ plStep++; plPlaySecs+=0.15; if(era==="2007"&&plPlaySecs>=5) earnStamp("2007"); }
 function restartTrackClock(){ if(plTimer) clearInterval(plTimer); plTimer=setInterval(scheduleStep,150); }
 function playTrack(){ const c=ac(); if(!c) return; if(!analyser){ analyser=c.createAnalyser(); analyser.fftSize=64; } plPlaying=true; $("#playBtn").textContent="⏸"; renderPlist(); updateLCD(); restartTrackClock(); drawViz(); }
 function pauseTrack(){ plPlaying=false; $("#playBtn").textContent="▶️"; if(plTimer) clearInterval(plTimer); }
@@ -560,12 +862,12 @@ $("#playBtn").addEventListener("click",()=>{ plPlaying?pauseTrack():playTrack();
 $("#stopBtn").addEventListener("click",stopTrack);
 $("#nextBtn").addEventListener("click",()=>{ plIdx=(plIdx+1)%TRACKS.length; plStep=0; renderPlist(); updateLCD(); beep(760,0.05); });
 $("#prevBtn").addEventListener("click",()=>{ plIdx=(plIdx+TRACKS.length-1)%TRACKS.length; plStep=0; renderPlist(); updateLCD(); beep(640,0.05); });
-function drawVizIdle(){ const cv=$("#viz"), x=cv.getContext("2d"); x.fillStyle="#0a140a"; x.fillRect(0,0,cv.width,cv.height); x.fillStyle="#2ea043"; x.font="11px 'Courier New'"; x.fillText("TuneAmp ready — press ▶",10,30); }
+function drawVizIdle(){ const cv=$("#viz"); if(!cv) return; const x=cv.getContext("2d"); x.fillStyle="#0a140a"; x.fillRect(0,0,cv.width,cv.height); x.fillStyle="#2ea043"; x.font="11px 'Courier New'"; x.fillText("TuneAmp ready — press ▶",10,30); }
 function drawViz(){ const cv=$("#viz"), x=cv.getContext("2d"); if(!cv.isConnected) return; (function loop(){ if(!plPlaying){ drawVizIdle(); return; } requestAnimationFrame(loop); const data=new Uint8Array(analyser?analyser.frequencyBinCount:32); if(analyser) analyser.getByteFrequencyData(data); x.fillStyle="#0a140a"; x.fillRect(0,0,cv.width,cv.height); const bars=24, bw=cv.width/bars; for(let i=0;i<bars;i++){ const v=(data[Math.floor(i*data.length/bars)]||0)/255; const h=Math.max(3,v*cv.height); x.fillStyle=v>0.75?"#ff5555":v>0.45?"#ffd94a":"#39ff6a"; x.fillRect(i*bw+1,cv.height-h,bw-2,h); } })(); }
 renderPlist(); updateLCD();
 
 /* ---------------- SNAKE ---------------- */
-const SC=12, CELL=24; let snTimer=null, snSnake=null, snDir=null, snNext=null, snFood=null, snScore=0, snBest=0;
+const SC=12, CELL=24; let snTimer=null, snSnake=null, snDir=null, snNext=null, snFood=null, snScore=0, snBest=0, snRunStart=0;
 try{ snBest=parseInt(localStorage.getItem("nos_snake_best")||"0",10)||0; }catch(e){}
 $("#snBest").textContent=snBest;
 const sctx=$("#snakeCv").getContext("2d");
@@ -578,22 +880,26 @@ function snStep(){ snDir=snNext; const head={x:snSnake[0].x+snDir.x,y:snSnake[0]
  if(head.x<0||head.y<0||head.x>=SC||head.y>=SC||snSnake.some(p=>p.x===head.x&&p.y===head.y)){ gameOverSnake(); return; }
  snSnake.unshift(head);
  if(snFood&&head.x===snFood.x&&head.y===snFood.y){ snScore+=10; $("#snScore").textContent=snScore; beep(1200,0.05,"square",0.12); snPlaceFood(); } else snSnake.pop();
+ if(era==="2003"&&(snScore>=20||Date.now()-snRunStart>=10000)) earnStamp("2003");
  snDraw(); }
 function gameOverSnake(){ stopSnake(); beep(220,0.25,"sawtooth",0.14); if(snScore>snBest){ snBest=snScore; $("#snBest").textContent=snBest; try{ localStorage.setItem("nos_snake_best",String(snBest)); }catch(e){} toast("🐍 NEW BEST: "+snBest+"! Pics or it didn't happen — screenshot it."); } else toast("🐍 Game over — score "+snScore+". The snake believes in you."); $("#snakeStart").textContent="↻ PLAY AGAIN"; }
 function stopSnake(){ if(snTimer){ clearInterval(snTimer); snTimer=null; } }
-function startSnake(){ stopSnake(); snSnake=[{x:6,y:6},{x:5,y:6},{x:4,y:6}]; snDir={x:1,y:0}; snNext={x:1,y:0}; snScore=0; $("#snScore").textContent="0"; snPlaceFood(); snDraw(); snTimer=setInterval(snStep,130); $("#snakeStart").textContent="⏸ RUNNING… (tap to stop)"; beep(880,0.06); }
+function startSnake(){ stopSnake(); snSnake=[{x:6,y:6},{x:5,y:6},{x:4,y:6}]; snDir={x:1,y:0}; snNext={x:1,y:0}; snScore=0; $("#snScore").textContent="0"; snRunStart=Date.now(); snPlaceFood(); snDraw(); snTimer=setInterval(snStep,130); $("#snakeStart").textContent="⏸ RUNNING… (tap to stop)"; beep(880,0.06); }
 $("#snakeStart").addEventListener("click",()=>{ if(snTimer){ stopSnake(); $("#snakeStart").textContent="▶ START GAME"; } else startSnake(); });
 function snSetDir(x,y){ if(!snTimer) return; if(snDir.x===-x&&snDir.y===-y) return; snNext={x,y}; }
-document.addEventListener("keydown",e=>{ if(!$("#winSnake").classList.contains("open")) return; const k=e.key.toLowerCase(); if(k==="arrowup"||k==="w"){ snSetDir(0,-1); e.preventDefault(); } else if(k==="arrowdown"||k==="s"){ snSetDir(0,1); e.preventDefault(); } else if(k==="arrowleft"||k==="a"){ snSetDir(-1,0); e.preventDefault(); } else if(k==="arrowright"||k==="d"){ snSetDir(1,0); e.preventDefault(); } });
+document.addEventListener("keydown",e=>{ if(!$("#sheet-snake").classList.contains("on")) return; const k=e.key.toLowerCase(); if(k==="arrowup"||k==="w"){ snSetDir(0,-1); e.preventDefault(); } else if(k==="arrowdown"||k==="s"){ snSetDir(0,1); e.preventDefault(); } else if(k==="arrowleft"||k==="a"){ snSetDir(-1,0); e.preventDefault(); } else if(k==="arrowright"||k==="d"){ snSetDir(1,0); e.preventDefault(); } });
 $$("#dpad button").forEach(b=>b.addEventListener("pointerdown",e=>{ e.preventDefault(); const d=b.dataset.dir; if(d==="up") snSetDir(0,-1); if(d==="down") snSetDir(0,1); if(d==="left") snSetDir(-1,0); if(d==="right") snSetDir(1,0); }));
 snDraw();
 
 /* ---------------- INIT ---------------- */
-buildEraGrid(); renderPage(era); renderFacts(); setBuddy(era);
-const _stage=new URLSearchParams(location.search).get("stage");
-if(_stage==="desktop"||_stage==="cover"){ $("#boot").style.display="none"; $("#desktop").style.display="block";
-  if(_stage==="cover"){ setEra("1999"); const bw=$("#winBrowser"); bw.style.left="36px"; bw.style.top="30px"; bw.style.width="660px"; openWin("winBrowser"); const pw=$("#winPlayer"); pw.style.left="742px"; pw.style.top="330px"; openWin("winPlayer"); }
-  else { openWin("winBrowser"); openWin("winPlayer"); openWin("winChat"); } }
+buildDial(); renderPassport(); renderPage(era); renderFactChips(); renderFacts(); setBuddy(era);
+const _q=new URLSearchParams(location.search);
+if(_q.get("stage")==="era"){
+  started=true; introSeen=true;
+  (_q.get("stamps")||"").split(",").filter(Boolean).forEach(y=>{ if(ERAS.includes(y)) stamps.add(y); });
+  const ey=ERAS.includes(_q.get("era"))?_q.get("era"):"1999";
+  selectedEra=ey; setEra(ey,false); renderPassport(); showView("era");
+}
 </script>
 </body>
 </html>
