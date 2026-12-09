@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NOSTALGIA OS — The Internet Time Machine · poidh #1585</title>
+<meta name="description" content="A working retro operating system in your browser. Boot up, dial in, and surf the web of 1995, 1999, 2003, 2007, 2012 and 2020 — chat with an era bot, play Snake, spin chiptunes, sign the guestbook. Built for poidh bounty #1585.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NOSTALGIA OS — The Internet Time Machine">
+<meta property="og:description" content="Boot a retro OS in your browser and surf six eras of internet history: 1995 → 2020. Working browser, chat bot, chiptune player, Snake and guestbook. A poidh #1585 time machine.">
+<meta property="og:url" content="https://hdr2804.github.io/internet-nostalgia-machine/">
+<meta property="og:image" content="https://hdr2804.github.io/internet-nostalgia-machine/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NOSTALGIA OS — The Internet Time Machine">
+<meta name="twitter:description" content="A working retro OS in your browser. Dial in and surf 1995 → 2020. Built for poidh bounty #1585.">
+<meta name="twitter:image" content="https://hdr2804.github.io/internet-nostalgia-machine/og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕰️</text></svg>">
+<style>
+:root{
+  --ink:#14141f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{
+  font-family:Tahoma,Verdana,"Segoe UI",sans-serif;
+  color:var(--ink);
+  user-select:none;
+  -webkit-user-select:none;
+}
+/* ---------- ERA THEMES (CSS variables swapped by JS via body[data-era]) ---------- */
+body[data-era="1995"]{--wall:linear-gradient(135deg,#008080 0%,#006d6d 60%,#005f5f 100%);--chrome:#c0c0c0;--chrome2:#dfdfdf;--titlebar:linear-gradient(90deg,#000080,#1084d0);--titleink:#fff;--accent:#000080;--winfont:Tahoma,Verdana,sans-serif;--deskfont:"Courier New",monospace;--radius:0px;--shadow:6px 6px 0 rgba(0,0,0,.35);--taskbar:#c0c0c0;--taskink:#111;}
+body[data-era="1999"]{--wall:radial-gradient(circle at 30% 20%,#3b0f66 0%,#12002e 55%,#000 100%);--chrome:#2b1055;--chrome2:#4a1d8f;--titlebar:linear-gradient(90deg,#ff00c8,#00e5ff);--titleink:#fff;--accent:#00ff9d;--winfont:"Comic Sans MS","Chalkboard SE",Tahoma,sans-serif;--deskfont:"Comic Sans MS",Tahoma,sans-serif;--radius:10px;--shadow:0 0 22px rgba(255,0,200,.55);--taskbar:#1a0533;--taskink:#eaffea;}
+body[data-era="2003"]{--wall:linear-gradient(180deg,#3a6ea5 0%,#5b93d6 45%,#7ec850 46%,#5da23c 100%);--chrome:#ece9d8;--chrome2:#f5f4ec;--titlebar:linear-gradient(90deg,#0058e6,#3a93ff 55%,#288eff);--titleink:#fff;--accent:#0058e6;--winfont:Tahoma,Verdana,sans-serif;--deskfont:Tahoma,sans-serif;--radius:8px 8px 0 0;--shadow:8px 10px 24px rgba(0,30,80,.4);--taskbar:linear-gradient(180deg,#245edb,#3f8cf3 12%,#245edb);--taskink:#fff;}
+body[data-era="2007"]{--wall:linear-gradient(160deg,#0f2027,#203a43 55%,#2c5364);--chrome:rgba(20,26,34,.92);--chrome2:rgba(50,62,78,.92);--titlebar:linear-gradient(90deg,#141c26,#2e4257);--titleink:#eaf6ff;--accent:#ff0000;--winfont:"Segoe UI",Tahoma,sans-serif;--deskfont:"Segoe UI",sans-serif;--radius:10px;--shadow:0 18px 44px rgba(0,0,0,.6);--taskbar:rgba(10,14,20,.94);--taskink:#eaf6ff;}
+body[data-era="2012"]{--wall:linear-gradient(135deg,#3b5998 0%,#8b9dc3 50%,#dfe3ee 100%);--chrome:#f7f7f7;--chrome2:#fff;--titlebar:linear-gradient(90deg,#3b5998,#4e69a2);--titleink:#fff;--accent:#3b5998;--winfont:"Helvetica Neue",Arial,sans-serif;--deskfont:"Helvetica Neue",Arial,sans-serif;--radius:6px;--shadow:0 10px 30px rgba(20,40,90,.35);--taskbar:#e7ebf2;--taskink:#333;}
+body[data-era="2020"]{--wall:linear-gradient(140deg,#0b0b12 0%,#1b1035 55%,#0d2b2e 100%);--chrome:#17171f;--chrome2:#23232e;--titlebar:linear-gradient(90deg,#23232e,#17171f);--titleink:#f2f2f7;--accent:#7c5cff;--winfont:"Segoe UI",system-ui,sans-serif;--deskfont:system-ui,sans-serif;--radius:14px;--shadow:0 22px 50px rgba(0,0,0,.65);--taskbar:rgba(18,18,26,.96);--taskink:#f2f2f7;}
+body{
+  background:var(--wall);
+  font-family:var(--deskfont);
+  transition:background .6s ease;
+}
+/* ---------- BOOT / DIAL-UP OVERLAY ---------- */
+#boot{position:fixed;inset:0;z-index:200;background:#000;color:#c8c8c8;font-family:"Courier New",monospace;display:flex;align-items:center;justify-content:center;padding:16px}
+#boot .box{max-width:620px;width:100%}
+#boot pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:0 0 14px;color:#9fe870}
+#boot h1{font-family:"Courier New",monospace;font-size:clamp(22px,5vw,34px);color:#fff;margin:0 0 6px;letter-spacing:1px}
+#boot .sub{color:#7dd3fc;margin-bottom:18px;font-size:14px}
+#bootBarWrap{height:18px;border:2px solid #555;background:#111;margin:10px 0;display:none}
+#bootBar{height:100%;width:0%;background:repeating-linear-gradient(90deg,#2ea043 0 12px,#1c6c2d 12px 14px)}
+#bootLog{font-size:12.5px;color:#a5f3fc;min-height:86px;white-space:pre-wrap}
+.bigbtn{font-family:inherit;font-size:17px;font-weight:bold;padding:12px 26px;border-radius:6px;border:3px outset #888;background:#c0c0c0;color:#111;cursor:pointer}
+.bigbtn:active{border-style:inset}
+#skipBoot{color:#888;background:none;border:none;cursor:pointer;font-family:inherit;font-size:13px;text-decoration:underline;margin-left:14px}
+/* ---------- DESKTOP ---------- */
+#desktop{position:fixed;inset:0;padding:14px 10px 64px;display:none}
+#deskTitle{position:absolute;top:12px;right:16px;text-align:right;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.45);pointer-events:none;z-index:0}
+#deskTitle .t1{font-size:clamp(20px,4.4vw,34px);font-weight:bold;letter-spacing:1px}
+#deskTitle .t2{font-size:clamp(11px,2.4vw,14px);opacity:.92}
+#icons{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,86px);gap:14px 8px;max-width:560px}
+.dicon{width:86px;text-align:center;cursor:pointer;color:#fff;background:none;border:none;font-family:inherit;padding:6px 2px;border-radius:8px}
+.dicon .emo{font-size:38px;display:block;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.4))}
+.dicon .lbl{font-size:12px;font-weight:bold;text-shadow:1px 1px 2px #000,0 0 6px rgba(0,0,0,.6);line-height:1.15;display:block;margin-top:2px}
+.dicon:active,.dicon.sel{background:rgba(255,255,255,.22);outline:1px dotted #fff}
+/* ---------- WINDOWS ---------- */
+.win{position:absolute;min-width:280px;max-width:96vw;background:var(--chrome2);border:2px solid #222;border-radius:var(--radius);box-shadow:var(--shadow);display:none;flex-direction:column;font-family:var(--winfont);overflow:hidden;z-index:10}
+.win.open{display:flex}
+.win .bar{background:var(--titlebar);color:var(--titleink);padding:6px 8px;display:flex;align-items:center;gap:8px;cursor:grab;touch-action:none;font-weight:bold;font-size:14px}
+.win .bar:active{cursor:grabbing}
+.win .bar .ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win .bar button{width:26px;height:24px;font-size:13px;line-height:1;border-radius:4px;border:1px solid rgba(0,0,0,.4);background:var(--chrome);color:var(--ink);cursor:pointer;font-weight:bold;flex:none}
+.win .body{padding:0;overflow:auto;background:var(--chrome2);color:var(--ink);max-height:66vh}
+.win .body.pad{padding:12px}
+/* ---------- TASKBAR ---------- */
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:50px;background:var(--taskbar);color:var(--taskink);display:flex;align-items:center;gap:8px;padding:5px 8px;z-index:100;box-shadow:0 -2px 10px rgba(0,0,0,.35);font-family:Tahoma,sans-serif}
+#startBtn{font-weight:bold;font-size:15px;padding:8px 16px;border-radius:20px;border:2px outset rgba(255,255,255,.5);background:linear-gradient(180deg,#5cb85c,#2e7d32);color:#fff;cursor:pointer;font-style:italic}
+#startBtn:active{border-style:inset}
+#taskBtns{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#taskBtns::-webkit-scrollbar{display:none}
+.tbtn{flex:none;font-size:12.5px;padding:7px 10px;border-radius:6px;border:1px solid rgba(0,0,0,.35);background:rgba(255,255,255,.28);color:inherit;cursor:pointer;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn.active{background:rgba(255,255,255,.55);font-weight:bold}
+#clock{font-size:13px;font-weight:bold;text-align:right;line-height:1.1;flex:none}
+#muteBtn{background:none;border:none;font-size:19px;cursor:pointer;flex:none}
+/* ---------- START MENU ---------- */
+#startMenu{position:fixed;left:8px;bottom:56px;width:300px;max-width:92vw;background:var(--chrome2);border:2px solid #222;border-radius:10px;box-shadow:var(--shadow);z-index:150;display:none;font-family:var(--winfont);overflow:hidden}
+#startMenu.open{display:block}
+#startMenu .smHead{background:var(--titlebar);color:var(--titleink);padding:10px 12px;font-weight:bold}
+#startMenu .smSec{padding:8px 12px;font-size:12px;font-weight:bold;opacity:.75;text-transform:uppercase;letter-spacing:.06em}
+#eraGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 10px}
+.eraBtn{padding:9px 6px;font-size:13.5px;font-weight:bold;border-radius:8px;border:2px solid rgba(0,0,0,.3);background:var(--chrome);color:var(--ink);cursor:pointer}
+.eraBtn.cur{outline:3px solid var(--accent);background:#fff}
+#startMenu .smRow{display:flex;gap:6px;padding:0 12px 12px}
+#startMenu .smRow button{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,.3);background:var(--chrome);color:var(--ink);cursor:pointer;font-weight:bold;font-size:13px}
+/* ---------- BROWSER APP ---------- */
+.addrRow{display:flex;gap:6px;padding:8px;background:var(--chrome);align-items:center}
+.addrRow button{padding:6px 10px;border-radius:6px;border:1px solid rgba(0,0,0,.35);background:#fff;cursor:pointer;font-weight:bold}
+#addrBar{flex:1;font-family:"Courier New",monospace;font-size:13px;padding:7px 9px;border:2px inset #999;border-radius:4px;background:#fff;color:#111;min-width:0}
+#pageFrame{background:#fff;color:#111;min-height:300px}
+#pageFrame .pg{padding:14px 16px 18px;font-size:14.5px;line-height:1.5}
+#pageFrame h1,#pageFrame h2{line-height:1.2}
+.counter{display:inline-flex;gap:2px;background:#000;padding:3px;border-radius:3px;vertical-align:middle}
+.counter span{background:#1d2b1d;color:#7dff7d;font-family:"Courier New",monospace;font-weight:bold;padding:1px 4px;font-size:14px;border:1px solid #335533}
+.badge{display:inline-block;padding:3px 9px;border:2px outset #bbb;background:#ffef8a;font-weight:bold;font-size:12px;margin:2px;color:#111}
+.marq{display:block;overflow:hidden;white-space:nowrap;background:#000080;color:#ffff00;font-weight:bold;padding:4px 0}
+.marq i{display:inline-block;font-style:normal;animation:marq 11s linear infinite}
+@keyframes marq{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.blink{animation:blk 1s steps(1) infinite}
+@keyframes blk{50%{opacity:0}}
+.ring{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ring button{padding:7px 12px;font-weight:bold;border-radius:6px;border:2px outset #aaa;background:#e8e8e8;cursor:pointer;color:#111}
+.factbox{background:#fffbe6;border:2px dashed #b58900;border-radius:8px;padding:10px 12px;margin-top:14px;font-size:13.5px;color:#111}
+.factbox b{color:#7c2d12}
+.factbox a{color:#0645ad}
+.pg table.facts{border-collapse:collapse;width:100%;font-size:13px}
+.pg table.facts td{border:1px solid #999;padding:5px 7px;background:#fff}
+/* ---------- CHAT APP ---------- */
+#chatLog{height:260px;overflow-y:auto;background:#fff;padding:10px;font-size:14px;line-height:1.45;color:#111}
+#chatLog .me{text-align:right;margin:7px 0}
+#chatLog .me b{color:#0057b8}
+#chatLog .bot{margin:7px 0}
+#chatLog .bot b{color:#c2185b}
+#chatLog .sys{text-align:center;color:#888;font-size:12px;margin:6px 0}
+#chatLog .bub{display:inline-block;background:#eef4ff;border:1px solid #b9cdf5;border-radius:12px;padding:6px 10px;max-width:85%;text-align:left}
+#chatLog .me .bub{background:#e9fbe9;border-color:#a9dfa9}
+#typingRow{font-size:12px;color:#666;padding:3px 10px;background:#fff;min-height:19px;font-style:italic}
+.chatIn{display:flex;gap:6px;padding:8px;background:var(--chrome)}
+.chatIn input{flex:1;padding:9px;border:2px inset #999;border-radius:6px;font-size:14px;min-width:0}
+.chatIn button{padding:9px 13px;font-weight:bold;border-radius:6px;border:1px solid rgba(0,0,0,.35);background:var(--accent);color:#fff;cursor:pointer}
+.shake{animation:shk .4s}
+@keyframes shk{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-4px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(5px,3px)}}
+/* ---------- PLAYER ---------- */
+#playerBody{background:#1b1b26;color:#d7ffd7;padding:12px;font-family:"Courier New",monospace}
+#lcd{background:#0a140a;border:2px inset #335533;border-radius:4px;padding:8px 10px;color:#7dff7d}
+#lcd .trk{font-size:15px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lcd .tm{font-size:12px}
+#viz{width:100%;height:56px;display:block;background:#0a140a;border:2px inset #335533;border-radius:4px;margin-top:8px}
+.plBtns{display:flex;gap:6px;margin-top:10px}
+.plBtns button{flex:1;padding:10px 4px;font-size:16px;border-radius:6px;border:2px outset #666;background:#3a3a4a;color:#fff;cursor:pointer}
+.plBtns button:active{border-style:inset}
+#plist{margin-top:10px;font-size:13px}
+#plist div{padding:6px 8px;border-radius:4px;cursor:pointer;color:#bfe9bf}
+#plist div.cur{background:#2ea043;color:#fff;font-weight:bold}
+/* ---------- SNAKE ---------- */
+#snakeWrap{background:#0e1a0e;padding:10px;text-align:center}
+#snakeCv{background:#9db56a;border:3px inset #445522;border-radius:4px;max-width:100%;height:auto;image-rendering:pixelated}
+#snakeHud{color:#eaffea;font-family:"Courier New",monospace;font-weight:bold;display:flex;justify-content:space-between;padding:2px 4px 8px;font-size:14px}
+#dpad{display:grid;grid-template-columns:repeat(3,56px);gap:5px;justify-content:center;margin-top:10px}
+#dpad button{height:46px;font-size:19px;border-radius:10px;border:2px outset #666;background:#2e4a2e;color:#fff;cursor:pointer}
+#dpad button:active{border-style:inset}
+#snakeStart{margin-top:10px;padding:10px 22px;font-weight:bold;font-size:15px;border-radius:8px;border:2px outset #888;background:#ffd94a;cursor:pointer;color:#111}
+/* ---------- GUESTBOOK ---------- */
+#gbList{max-height:250px;overflow-y:auto;padding:10px;background:#fffef5;color:#111}
+.gbEntry{border-bottom:1px dashed #bbb;padding:7px 2px;font-size:13.5px}
+.gbEntry b{color:#7c2d12}
+.gbEntry .when{color:#888;font-size:11.5px}
+#gbForm{padding:10px;background:var(--chrome);display:flex;flex-direction:column;gap:6px}
+#gbForm input,#gbForm textarea{padding:8px;border:2px inset #999;border-radius:5px;font-size:14px;font-family:inherit}
+#gbForm button{padding:9px;font-weight:bold;border-radius:6px;border:1px solid rgba(0,0,0,.35);background:var(--accent);color:#fff;cursor:pointer}
+/* ---------- MISC ---------- */
+.srcline{font-size:12px;color:#555;margin-top:10px}
+.srcline a{color:#0645ad}
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:22px;font-size:14px;font-weight:bold;z-index:180;display:none;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+.kbd{background:#eee;border:1px solid #999;border-bottom-width:3px;border-radius:4px;padding:0 5px;font-family:"Courier New",monospace;font-size:12px}
+@media (max-width:640px){
+  .win{left:2vw!important;width:96vw!important}
+  #deskTitle{display:none}
+  #icons{grid-template-columns:repeat(auto-fill,78px)}
+  #chatLog{height:230px}
+}
+</style>
+</head>
+<body data-era="1995">
+
+<!-- ================= BOOT / DIAL-UP ================= -->
+<div id="boot">
+  <div class="box">
+    <pre>NOSTALGIA OS BIOS v6.2 — MEMORY TEST: 640K OK
+DETECTING MODEM ......... US ROBOTICS 56K ✓
+DETECTING MOUSE ......... PS/2 ✓
+LOADING HIMEM.SYS ....... OK</pre>
+    <h1>🕰️ NOSTALGIA OS</h1>
+    <div class="sub">The Internet Time Machine — six eras of web history in one machine.<br>Insert coin. Pick up the phone line. <b>Dial in.</b></div>
+    <button class="bigbtn" id="connectBtn">📞 CONNECT TO THE INTERNET</button>
+    <button id="skipBoot">skip the dial-up »</button>
+    <div id="bootBarWrap"><div id="bootBar"></div></div>
+    <div id="bootLog"></div>
+  </div>
+</div>
+
+<!-- ================= DESKTOP ================= -->
+<div id="desktop">
+  <div id="deskTitle">
+    <div class="t1">NOSTALGIA&nbsp;OS</div>
+    <div class="t2">surfing the web of <b id="deskEra">1995</b> · 56k all the way down</div>
+  </div>
+  <div id="icons">
+    <button class="dicon" data-open="winBrowser"><span class="emo">🌐</span><span class="lbl">Web Browser</span></button>
+    <button class="dicon" data-open="winChat"><span class="emo">💬</span><span class="lbl">Chat Buddy</span></button>
+    <button class="dicon" data-open="winPlayer"><span class="emo">🎵</span><span class="lbl">TuneAmp Player</span></button>
+    <button class="dicon" data-open="winSnake"><span class="emo">🐍</span><span class="lbl">Snake!</span></button>
+    <button class="dicon" data-open="winGuest"><span class="emo">📖</span><span class="lbl">Guestbook</span></button>
+    <button class="dicon" data-open="winFacts"><span class="emo">🗂️</span><span class="lbl">Era Archives</span></button>
+    <button class="dicon" data-open="winAbout"><span class="emo">💾</span><span class="lbl">About / Sources</span></button>
+  </div>
+
+  <!-- BROWSER -->
+  <div class="win" id="winBrowser" style="left:330px;top:26px;width:600px">
+    <div class="bar"><span>🌐</span><span class="ttl">Nostalgia Navigator — <span class="eraName">1995</span></span><button data-min="winBrowser">_</button><button data-close="winBrowser">✕</button></div>
+    <div class="addrRow">
+      <button id="homeBtn" title="Home">🏠</button>
+      <input id="addrBar" readonly value="http://www.geocities.com/SiliconValley/1995/">
+      <button id="goBtn">GO →</button>
+    </div>
+    <div class="body" id="pageFrame"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="win" id="winChat" style="left:60px;top:90px;width:400px">
+    <div class="bar"><span>💬</span><span class="ttl">Instant Messenger — <span id="buddyName">xX_ModEm_Mike_Xx</span></span><button data-min="winChat">_</button><button data-close="winChat">✕</button></div>
+    <div class="body">
+      <div id="chatLog"></div>
+      <div id="typingRow"></div>
+      <div class="chatIn">
+        <input id="chatInput" placeholder="Type a message…" maxlength="300" autocomplete="off">
+        <button id="nudgeBtn" title="Nudge!">⚡</button>
+        <button id="chatSend">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER -->
+  <div class="win" id="winPlayer" style="left:660px;top:300px;width:330px">
+    <div class="bar"><span>🎵</span><span class="ttl">TuneAmp 2.95</span><button data-min="winPlayer">_</button><button data-close="winPlayer">✕</button></div>
+    <div class="body" id="playerBody">
+      <div id="lcd"><div class="trk" id="lcdTrack">♪ no track loaded</div><div class="tm" id="lcdTime">WebAudio chiptune engine · 0:00</div></div>
+      <canvas id="viz" width="290" height="56"></canvas>
+      <div class="plBtns">
+        <button id="prevBtn">⏮</button><button id="playBtn">▶️</button><button id="stopBtn">⏹</button><button id="nextBtn">⏭</button>
+      </div>
+      <div id="plist"></div>
+    </div>
+  </div>
+
+  <!-- SNAKE -->
+  <div class="win" id="winSnake" style="left:120px;top:330px;width:330px">
+    <div class="bar"><span>🐍</span><span class="ttl">Snake! — high score or it didn't happen</span><button data-min="winSnake">_</button><button data-close="winSnake">✕</button></div>
+    <div class="body" id="snakeWrap">
+      <div id="snakeHud"><span>SCORE <span id="snScore">0</span></span><span>BEST <span id="snBest">0</span></span></div>
+      <canvas id="snakeCv" width="288" height="288"></canvas>
+      <div>
+        <button id="snakeStart">▶ START GAME</button>
+      </div>
+      <div id="dpad">
+        <span></span><button data-dir="up">⬆️</button><span></span>
+        <button data-dir="left">⬅️</button><button data-dir="down">⬇️</button><button data-dir="right">➡️</button>
+      </div>
+      <div style="color:#bfe9bf;font-size:12px;margin-top:8px;font-family:'Courier New',monospace">arrow keys / WASD / d-pad · don't bite yourself</div>
+    </div>
+  </div>
+
+  <!-- GUESTBOOK -->
+  <div class="win" id="winGuest" style="left:420px;top:180px;width:420px">
+    <div class="bar"><span>📖</span><span class="ttl">Guestbook — sign it or it didn't happen</span><button data-min="winGuest">_</button><button data-close="winGuest">✕</button></div>
+    <div class="body">
+      <div id="gbList"></div>
+      <form id="gbForm">
+        <input id="gbName" placeholder="Your handle (e.g. web_surfer_99)" maxlength="30" autocomplete="off">
+        <textarea id="gbMsg" rows="2" placeholder="Nice page!! Sign the guestbook…" maxlength="240"></textarea>
+        <button type="submit">✍️ SIGN GUESTBOOK</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FACTS / ERA ARCHIVES -->
+  <div class="win" id="winFacts" style="left:240px;top:60px;width:480px">
+    <div class="bar"><span>🗂️</span><span class="ttl">Era Archives — what actually happened in <span class="eraName">1995</span></span><button data-min="winFacts">_</button><button data-close="winFacts">✕</button></div>
+    <div class="body pad" id="factsBody"></div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="win" id="winAbout" style="left:300px;top:120px;width:460px">
+    <div class="bar"><span>💾</span><span class="ttl">About NOSTALGIA OS</span><button data-min="winAbout">_</button><button data-close="winAbout">✕</button></div>
+    <div class="body pad" style="font-size:14px;line-height:1.55">
+      <p style="margin-top:0"><b>🕰️ NOSTALGIA OS</b> is an internet time machine that runs like a machine: a bootable retro desktop in a single HTML file. Switch eras from the <b>Start menu</b> and the whole system — wallpaper, window chrome, the websites, the chat buddy's slang, the music — travels with you from <b>1995 to 2020</b>.</p>
+      <p>Everything works: drag the windows, surf period homepages with the webring, chat with an era-native buddy bot, play Snake, spin WebAudio chiptunes, and sign the guestbook (it remembers you).</p>
+      <p><b>Sources:</b> era facts are drawn from Wikipedia's year and product histories — <a href="https://en.wikipedia.org/wiki/History_of_the_Internet" target="_blank" rel="noopener">History of the Internet</a>, <a href="https://en.wikipedia.org/wiki/GeoCities" target="_blank" rel="noopener">GeoCities</a>, <a href="https://en.wikipedia.org/wiki/Napster" target="_blank" rel="noopener">Napster</a>, <a href="https://en.wikipedia.org/wiki/MySpace" target="_blank" rel="noopener">MySpace</a>, <a href="https://en.wikipedia.org/wiki/YouTube" target="_blank" rel="noopener">YouTube</a>, <a href="https://en.wikipedia.org/wiki/IPhone" target="_blank" rel="noopener">iPhone</a>, <a href="https://en.wikipedia.org/wiki/Gangnam_Style" target="_blank" rel="noopener">Gangnam Style</a>, <a href="https://en.wikipedia.org/wiki/TikTok" target="_blank" rel="noopener">TikTok</a>. Each era page and the Era Archives window cite the specific facts they use.</p>
+      <p>Built for <a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener"><b>poidh bounty #1585</b></a> · open source under the MIT License · pics or it didn't happen 📸</p>
+      <p style="margin-bottom:0">Bounty: <a href="https://poidh.xyz/base/bounty/1585" target="_blank" rel="noopener">poidh.xyz/base/bounty/1585</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= START MENU ================= -->
+<div id="startMenu">
+  <div class="smHead">🕰️ NOSTALGIA OS — pick your era</div>
+  <div class="smSec">Time travel to…</div>
+  <div id="eraGrid"></div>
+  <div class="smRow">
+    <button id="smDial">📞 Re-dial the modem</button>
+    <button id="smAll">🪟 Open everything</button>
+  </div>
+</div>
+
+<!-- ================= TASKBAR ================= -->
+<div id="taskbar">
+  <button id="startBtn">🕰️ Start</button>
+  <div id="taskBtns"></div>
+  <button id="muteBtn" title="Sound on/off">🔊</button>
+  <div id="clock">--:--<br><span style="font-weight:normal;font-size:11px" id="dateline"></span></div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   NOSTALGIA OS — an internet time machine in one file.
+   MIT License · built for poidh bounty #1585
+   ============================================================ */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const ERAS=["1995","1999","2003","2007","2012","2020"];
+let era="1995", muted=false, actx=null, master=null;
+
+function ac(){ if(!actx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null; actx=new AC(); master=actx.createGain(); master.gain.value=muted?0:0.5; master.connect(actx.destination);} if(actx.state==="suspended") actx.resume(); return actx; }
+function beep(f=880,d=0.07,type="square",v=0.15,when=0){ if(muted) return; const c=ac(); if(!c) return; const t=c.currentTime+when; const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(0.001,t+d); o.connect(g); g.connect(master); o.start(t); o.stop(t+d+0.02); }
+function noiseBurst(d=0.35,v=0.12,when=0){ if(muted) return; const c=ac(); if(!c) return; const t=c.currentTime+when; const len=Math.floor(c.sampleRate*d); const buf=c.createBuffer(1,len,c.sampleRate); const ch=buf.getChannelData(0); for(let i=0;i<len;i++) ch[i]=(Math.random()*2-1)*(1-i/len); const src=c.createBufferSource(); src.buffer=buf; const g=c.createGain(); g.gain.value=v; const f=c.createBiquadFilter(); f.type="bandpass"; f.frequency.value=1800; src.connect(f); f.connect(g); g.connect(master); src.start(t); }
+function toast(msg,ms=2600){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",ms); }
+
+/* ---------------- WINDOW MANAGER ---------------- */
+let zTop=20; const openWins=new Set();
+const WIN_TITLES={winBrowser:"🌐 Browser",winChat:"💬 Chat",winPlayer:"🎵 TuneAmp",winSnake:"🐍 Snake!",winGuest:"📖 Guestbook",winFacts:"🗂️ Archives",winAbout:"💾 About"};
+function renderTaskbar(){ const tb=$("#taskBtns"); tb.innerHTML=""; openWins.forEach(id=>{ const b=document.createElement("button"); b.className="tbtn"+(document.getElementById(id).style.zIndex==zTop-1||document.getElementById(id).classList.contains("front")?" active":""); b.textContent=WIN_TITLES[id]; b.onclick=()=>{ const w=document.getElementById(id); if(w.classList.contains("open")&&w.dataset.min==="1"){ restoreWin(id);} else { focusWin(id);} }; tb.appendChild(b); }); }
+function focusWin(id){ const w=document.getElementById(id); w.style.zIndex=++zTop; $$(".win").forEach(x=>x.classList.remove("front")); w.classList.add("front"); renderTaskbar(); }
+function openWin(id){ const w=document.getElementById(id); w.classList.add("open"); w.dataset.min=""; openWins.add(id); focusWin(id); if(id==="winChat"&&!chatStarted) startChat(); if(id==="winPlayer") drawVizIdle(); }
+function closeWin(id){ const w=document.getElementById(id); w.classList.remove("open"); openWins.delete(id); if(id==="winPlayer") stopTrack(); if(id==="winSnake") stopSnake(); renderTaskbar(); }
+function minWin(id){ const w=document.getElementById(id); w.classList.remove("open"); w.dataset.min="1"; renderTaskbar(); }
+function restoreWin(id){ const w=document.getElementById(id); w.classList.add("open"); w.dataset.min=""; focusWin(id); }
+$$(".dicon").forEach(d=>{ d.addEventListener("click",()=>{ beep(660,0.05); openWin(d.dataset.open); }); });
+$$("[data-close]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); closeWin(b.dataset.close); }));
+$$("[data-min]").forEach(b=>b.addEventListener("click",e=>{ e.stopPropagation(); minWin(b.dataset.min); }));
+$$(".win").forEach(w=>{ w.addEventListener("pointerdown",()=>focusWin(w.id)); const bar=w.querySelector(".bar"); let drag=null;
+  bar.addEventListener("pointerdown",e=>{ if(e.target.tagName==="BUTTON") return; drag={dx:e.clientX-w.offsetLeft,dy:e.clientY-w.offsetTop}; bar.setPointerCapture(e.pointerId); });
+  bar.addEventListener("pointermove",e=>{ if(!drag) return; const x=Math.min(Math.max(e.clientX-drag.dx,-w.offsetWidth+80),innerWidth-60); const y=Math.min(Math.max(e.clientY-drag.dy,0),innerHeight-90); w.style.left=x+"px"; w.style.top=y+"px"; });
+  bar.addEventListener("pointerup",()=>drag=null); bar.addEventListener("pointercancel",()=>drag=null);
+});
+
+/* ---------------- CLOCK ---------------- */
+function tickClock(){ const d=new Date(); const hh=String(d.getHours()).padStart(2,"0"), mm=String(d.getMinutes()).padStart(2,"0"); $("#clock").firstChild.textContent=hh+":"+mm; $("#dateline").textContent=d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}); }
+setInterval(tickClock,5000); tickClock();
+
+/* ---------------- BOOT / DIAL-UP ---------------- */
+const bootLines=[["ATZ",300],["ATDT 555-0199 …dialing…",500],["📞 ringing… ringing…",700],["🤝 handshake: shhhhk… KSSSHHHH… beeeeep",900],["CONNECT 56000 / V.90",600],["Verifying username: web_surfer_95 ✓",500],["🌐 You are now ONLINE. Do not pick up the phone.",400]];
+function runBoot(done){ const log=$("#bootLog"), barWrap=$("#bootBarWrap"), bar=$("#bootBar"); log.textContent=""; barWrap.style.display="block"; bar.style.width="0%"; let i=0, txt="";
+  beep(1200,0.09,"square",0.12); noiseBurst(0.2,0.06,0.15);
+  (function next(){ if(i>=bootLines.length){ bar.style.width="100%"; beep(523,0.09); beep(659,0.09,"square",0.15,0.1); beep(784,0.14,"square",0.15,0.2); setTimeout(done,450); return; }
+    const [line,wait]=bootLines[i]; txt+=(txt?"\n":"")+"> "+line; log.textContent=txt; bar.style.width=Math.round((i+1)/bootLines.length*92)+"%";
+    if(i===2){ beep(1400,0.3,"sine",0.1); noiseBurst(0.8,0.14,0.35); noiseBurst(0.5,0.1,1.0); }
+    i++; setTimeout(next,wait); })();
+}
+function enterDesktop(){ $("#boot").style.display="none"; $("#desktop").style.display="block"; openWin("winBrowser"); setTimeout(()=>openWin("winChat"),350); toast("Welcome to "+era+"! 🕰️ Switch eras from the Start menu."); }
+$("#connectBtn").addEventListener("click",()=>{ ac(); $("#connectBtn").disabled=true; $("#skipBoot").style.display="none"; runBoot(enterDesktop); });
+$("#skipBoot").addEventListener("click",()=>{ ac(); enterDesktop(); });
+$("#smDial").addEventListener("click",()=>{ $("#startMenu").classList.remove("open"); $("#desktop").style.display="none"; $("#boot").style.display="flex"; $("#connectBtn").disabled=false; $("#skipBoot").style.display=""; $("#bootLog").textContent=""; $("#bootBarWrap").style.display="none"; });
+
+/* ---------------- START MENU / ERA SWITCHING ---------------- */
+$("#startBtn").addEventListener("click",e=>{ e.stopPropagation(); beep(520,0.05); $("#startMenu").classList.toggle("open"); });
+document.addEventListener("click",e=>{ if(!e.target.closest("#startMenu")&&e.target.id!=="startBtn") $("#startMenu").classList.remove("open"); });
+$("#smAll").addEventListener("click",()=>{ ["winBrowser","winChat","winPlayer","winSnake","winGuest","winFacts"].forEach((id,i)=>setTimeout(()=>openWin(id),i*110)); $("#startMenu").classList.remove("open"); });
+$("#muteBtn").addEventListener("click",()=>{ muted=!muted; $("#muteBtn").textContent=muted?"🔇":"🔊"; if(master) master.gain.value=muted?0:0.5; if(muted) stopTrack(); toast(muted?"🔇 Sound off":"🔊 Sound on"); });
+function buildEraGrid(){ const g=$("#eraGrid"); g.innerHTML=""; ERAS.forEach(y=>{ const b=document.createElement("button"); b.className="eraBtn"+(y===era?" cur":""); b.textContent="🕰️ "+y; b.onclick=()=>{ setEra(y); $("#startMenu").classList.remove("open"); }; g.appendChild(b); }); }
+function setEra(y){ era=y; document.body.dataset.era=y; $("#deskEra").textContent=y; $$(".eraName").forEach(el=>el.textContent=y); buildEraGrid(); renderPage(y); renderFacts(); setBuddy(y); if(chatStarted) botSay(pick(ERA_GREET[y]),true); toast("🕰️ Welcome to the internet of "+y); beep(740,0.06); beep(990,0.09,"square",0.14,0.08); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+</script>
+
+<script>
+/* ---------------- ERA FACTS (sourced) ---------------- */
+const FACTS={
+"1995":[
+ ["Aug 24, 1995","Microsoft launches Windows 95 — the first Start button — and Internet Explorer 1.0 ships in the Plus! pack.","https://en.wikipedia.org/wiki/Windows_95"],
+ ["Jul 16, 1995","Amazon.com opens its virtual doors as an online bookstore.","https://en.wikipedia.org/wiki/Amazon_(company)"],
+ ["Sep 3, 1995","eBay is founded (as AuctionWeb). Its first sale: a broken laser pointer, for $14.83.","https://en.wikipedia.org/wiki/EBay"],
+ ["Dec 1995","JavaScript ships with Netscape Navigator 2.0 — Brendan Eich wrote the first version in about 10 days. This very page runs on it.","https://en.wikipedia.org/wiki/JavaScript"],
+ ["1995","Roughly 16 million people on Earth are online. Total. You are one of the lucky few.","https://en.wikipedia.org/wiki/History_of_the_Internet"]],
+"1999":[
+ ["Jan 28, 1999","Yahoo! announces it will buy GeoCities for ~$3.6 billion in stock — neighbourhoods of hand-built homepages are suddenly Wall Street gold.","https://en.wikipedia.org/wiki/GeoCities"],
+ ["Jun 1, 1999","Napster launches from a Northeastern dorm room. MP3 sharing — and the music industry's panic — will never be the same.","https://en.wikipedia.org/wiki/Napster"],
+ ["Jul 22, 1999","MSN Messenger launches. The nudge era begins. (Try the ⚡ button in Chat Buddy.)","https://en.wikipedia.org/wiki/MSN_Messenger"],
+ ["Aug 23, 1999","Blogger launches at Pyra Labs, handing everyone a printing press called a 'weblog'.","https://en.wikipedia.org/wiki/Blogger_(service)"],
+ ["1999","The Hampster Dance — rows of animated hamsters on a GeoCities page — becomes one of the first true viral web memes.","https://en.wikipedia.org/wiki/Hampster_Dance"]],
+"2003":[
+ ["Apr 28, 2003","Apple opens the iTunes Store: songs for 99¢. It sells a million of them in the first week.","https://en.wikipedia.org/wiki/ITunes_Store"],
+ ["May 27, 2003","WordPress 0.7 is released, a fork of b2/cafelog. It will one day power a huge slice of the web.","https://en.wikipedia.org/wiki/WordPress"],
+ ["Aug 2003","MySpace launches. Tom is everyone's first friend, and your Top 8 is a diplomatic incident waiting to happen.","https://en.wikipedia.org/wiki/Myspace"],
+ ["Aug 29, 2003","Skype is released — free calls over the internet, straight out of Estonia.","https://en.wikipedia.org/wiki/Skype"],
+ ["Jun 23, 2003","Second Life opens its grid: the metaverse, seventeen years early.","https://en.wikipedia.org/wiki/Second_Life"]],
+"2007":[
+ ["Jan 9, 2007","Steve Jobs announces the iPhone at Macworld: 'an iPod, a phone, and an internet communicator.' The mobile web starts here.","https://en.wikipedia.org/wiki/IPhone"],
+ ["Jan 2007","I Can Has Cheezburger is founded. Lolcats industrialise the image macro.","https://en.wikipedia.org/wiki/I_Can_Has_Cheezburger%3F"],
+ ["Mar 2007","Twitter breaks out at SXSW, its screens glowing in the hallways. The timeline era begins.","https://en.wikipedia.org/wiki/Twitter"],
+ ["2007","Rickrolling erupts from 4chan's 'duckrolling': every promising link is secretly Rick Astley. It never gives you up.","https://en.wikipedia.org/wiki/Rickrolling"],
+ ["Jun 29, 2007","The first iPhone goes on sale in the US. People queue for days. For a phone.","https://en.wikipedia.org/wiki/IPhone_(1st_generation)"]],
+"2012":[
+ ["Apr 9, 2012","Facebook buys Instagram — two years old, 13 employees — for about $1 billion in cash and stock.","https://en.wikipedia.org/wiki/Instagram"],
+ ["Oct 14, 2012","Felix Baumgartner jumps from the edge of space; ~8 million people watch the Red Bull Stratos stream live on YouTube, a record.","https://en.wikipedia.org/wiki/Red_Bull_Stratos"],
+ ["Dec 21, 2012","PSY's 'Gangnam Style' becomes the first YouTube video ever to reach 1 billion views — it 'breaks' the view counter's expectations.","https://en.wikipedia.org/wiki/Gangnam_Style"],
+ ["2012","About 2.4 billion people are now online — a third of humanity, up from 16 million in 1995.","https://en.wikipedia.org/wiki/Global_Internet_usage"]],
+"2020":[
+ ["2020","TikTok is the most-downloaded app on Earth in 2020 — the For You feed rewires pop culture around 60-second videos.","https://en.wikipedia.org/wiki/TikTok"],
+ ["Apr 2020","Zoom's daily meeting participants rocket from 10 million (Dec 2019) to 300 million as lockdowns move work, school and birthdays onto video calls.","https://en.wikipedia.org/wiki/Zoom_(software)"],
+ ["Sep 2020","Among Us — released quietly in 2018 — explodes to hundreds of millions of players. Everything is suddenly 'sus'.","https://en.wikipedia.org/wiki/Among_Us"],
+ ["2020","Quarantine internet: sourdough starters, Animal Crossing islands, and livestreamed everything. The web becomes the outside.","https://en.wikipedia.org/wiki/Impact_of_the_COVID-19_pandemic_on_the_Internet"]]
+};
+function renderFacts(){ const b=$("#factsBody"); const rows=FACTS[era].map(f=>'<tr><td style="white-space:nowrap;font-weight:bold">'+f[0]+'</td><td>'+f[1]+' <a href="'+f[2]+'" target="_blank" rel="noopener">[source]</a></td></tr>').join("");
+ b.innerHTML='<h2 style="margin:2px 0 8px">🗂️ The internet of '+era+', as it actually happened</h2><table class="facts">'+rows+'</table><p class="srcline">Facts drawn from the linked Wikipedia histories — open a source to check our homework. Switch eras from the 🕰️ Start menu and the archives travel with you.</p>'; }
+</script>
+
+<script>
+/* ---------------- BROWSER PAGES ---------------- */
+const URLS={"1995":"http://www.geocities.com/SiliconValley/1995/index.html","1999":"http://www.geocities.com/Area51/Dungeon/1999/DRAGONLAIR.html","2003":"http://forumz.example.net/viewthread.php?id=4203","2007":"http://www.youtube.com/watch?v=nostalgia2007","2012":"http://www.friendbook.com/feed","2020":"http://www.tokfeed.app/foryou"};
+let visits=1042; try{ visits=parseInt(localStorage.getItem("nos_visits")||"1042",10)+1; localStorage.setItem("nos_visits",String(visits)); }catch(e){}
+function counterHTML(){ return '<span class="counter">'+String(visits).padStart(6,"0").split("").map(d=>"<span>"+d+"</span>").join("")+"</span>"; }
+function ring(cur){ const i=ERAS.indexOf(cur); const prev=ERAS[(i+ERAS.length-1)%ERAS.length], next=ERAS[(i+1)%ERAS.length];
+ return '<div class="ring"><b>🔗 The Nostalgia WebRing:</b><button onclick="setEra(\''+prev+'\')">« '+prev+'</button><button onclick="setEra(\''+pick(ERAS.filter(e=>e!==cur))+'\')">🎲 random era</button><button onclick="setEra(\''+next+'\')">'+next+' »</button><span style="font-size:12px">the webring IS the time machine</span></div>'; }
+function factBox(y,a,b){ const f=FACTS[y]; return '<div class="factbox"><b>📅 Meanwhile, in real '+y+':</b><br>• '+f[a][1]+' <a href="'+f[a][2]+'" target="_blank" rel="noopener">[source]</a><br>• '+f[b][1]+' <a href="'+f[b][2]+'" target="_blank" rel="noopener">[source]</a></div>'; }
+
+const PAGES={
+"1995":()=>'<div class="pg" style="background:#c0c0c0;font-family:\'Times New Roman\',Times,serif;text-align:center">'
+ +'<span class="marq"><i>+++ WELCOME TO MY HOMEPAGE +++ BEST VIEWED AT 800x600 +++ NETSCAPE NOW! +++</i></span>'
+ +'<h1 style="font-size:30px;margin:12px 0 2px">~* Welcome to Steve\'s Home Page *~</h1>'
+ +'<p style="margin:2px">You are visitor '+counterHTML()+' since 12/01/1995</p>'
+ +'<hr><p>👋 Hi!! My name is Steve and this is my corner of the <b>World Wide Web</b>. I am 14 and I made this page with Notepad. It loads fast on a 28.8 modem (about 40 seconds).</p>'
+ +'<p><span class="badge">🚧 UNDER CONSTRUCTION 🚧</span><span class="badge blink">✨ NEW! ✨</span></p>'
+ +'<p>📧 <a href="#" onclick="openWin(\'winChat\');return false">Email me</a> · 📖 <a href="#" onclick="openWin(\'winGuest\');return false">Sign my guestbook!!</a> · 🎵 <a href="#" onclick="openWin(\'winPlayer\');return false">My MIDI files</a></p>'
+ +'<hr><p style="font-size:13px">This page is Y2K compliant (probably). No cookies. No tracking. Just vibes and a hit counter.<br>Made with &lt;TABLE&gt; layouts and pure spite.</p>'
+ + factBox("1995",0,2) + ring("1995") +'</div>',
+
+"1999":()=>'<div class="pg" style="background:#000 url(\'\');background-image:radial-gradient(1px 1px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 90px 80px,#0ff 50%,transparent 51%),radial-gradient(2px 2px at 160px 40px,#f0f 50%,transparent 51%);background-size:200px 120px;color:#39ff14;font-family:\'Comic Sans MS\',cursive;text-align:center">'
+ +'<h1 style="color:#ff00c8;font-size:32px;text-shadow:0 0 12px #ff00c8;margin:10px 0 0">xX_ DrAgOn LaIr _Xx</h1>'
+ +'<p style="color:#00e5ff">~*~ est. 1999 · Area51/Dungeon ~*~</p>'
+ +'<p style="font-size:20px">🐉🔥🐉🔥🐉</p>'
+ +'<p>welcome 2 my lair. DO NOT steal my animated GIFs i worked hard on them. midi autoplay is BROKEN in ur browser so go open <a href="#" style="color:#ffff00" onclick="openWin(\'winPlayer\');return false">TuneAmp</a> and press play like a peasant.</p>'
+ +'<p><span class="badge">💾 100% HTML</span><span class="badge">🥇 TOP 5% OF ALL WEBSITES</span><span class="badge blink">AIM: DrAgOnKiD99</span></p>'
+ +'<p>hit counter of destiny: '+counterHTML()+'</p>'
+ +'<p>📖 <a href="#" style="color:#ffff00" onclick="openWin(\'winGuest\');return false">SIGN THE GUESTBOOK</a> or the dragon gets it 🐉 · 💬 <a href="#" style="color:#ffff00" onclick="openWin(\'winChat\');return false">AIM me</a></p>'
+ + factBox("1999",1,0) + ring("1999") +'</div>',
+
+"2003":()=>'<div class="pg" style="background:#eef2f7;font-family:Verdana,sans-serif;color:#123">'
+ +'<div style="background:#3a6ea5;color:#fff;padding:8px 12px;border-radius:6px"><b>🎸 forumz.net</b> — General Discussion · 4,096 users online (most ever: 9,412)</div>'
+ +'<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px"><tr style="background:#dbe7f5;font-weight:bold"><td style="padding:6px;border:1px solid #9db8d2">Thread</td><td style="padding:6px;border:1px solid #9db8d2">Started by</td><td style="padding:6px;border:1px solid #9db8d2">Replies</td></tr>'
+ +'<tr><td style="padding:6px;border:1px solid #c4d4e6">📌 INTRODUCE YOURSELF (read the rules!!)</td><td style="padding:6px;border:1px solid #c4d4e6">Admin_Tom</td><td style="padding:6px;border:1px solid #c4d4e6">88,412</td></tr>'
+ +'<tr><td style="padding:6px;border:1px solid #c4d4e6">what song are u listening to RIGHT NOW</td><td style="padding:6px;border:1px solid #c4d4e6">Sk8rBoi88</td><td style="padding:6px;border:1px solid #c4d4e6">4,203</td></tr>'
+ +'<tr><td style="padding:6px;border:1px solid #c4d4e6">my top 8 drama (i moved sarah to #7)</td><td style="padding:6px;border:1px solid #c4d4e6">xX_em0_angel_Xx</td><td style="padding:6px;border:1px solid #c4d4e6">666</td></tr>'
+ +'<tr><td style="padding:6px;border:1px solid #c4d4e6">dial-up at my grandma\'s house support group</td><td style="padding:6px;border:1px solid #c4d4e6">ModemMike</td><td style="padding:6px;border:1px solid #c4d4e6">1,337</td></tr></table>'
+ +'<div style="background:#fff;border:1px solid #9db8d2;border-radius:6px;padding:10px 12px;margin-top:12px"><b>Sk8rBoi88</b> <span style="color:#888">(posted 03-11-2003, 11:42 PM)</span><br>first post!! also check my profile — i learned HTML for my background and it has FALLING SNOW now ❄️❄️❄️<br><span style="color:#888;font-size:12px">— currently: 🎧 linkin park · mood: hyper · location: computer room (don\'t tell mum)</span></div>'
+ +'<p>💬 The forum never sleeps — neither does <a href="#" onclick="openWin(\'winChat\');return false">Chat Buddy</a>. 📖 Or leave your mark in the <a href="#" onclick="openWin(\'winGuest\');return false">guestbook</a>.</p>'
+ + factBox("2003",2,3) + ring("2003") +'</div>',
+
+"2007":()=>'<div class="pg" style="background:#f4f4f4;font-family:Arial,sans-serif;color:#111">'
+ +'<div style="background:#202020;color:#fff;padding:9px 12px;border-radius:6px;font-weight:bold">▶️ ViewTube <span style="font-weight:normal;color:#bbb">— Broadcast Yourself</span></div>'
+ +'<div style="background:#000;border-radius:8px;margin-top:12px;padding:26px 10px;text-align:center;color:#fff"><div id="vidFrame" style="font-size:64px">🐈</div><div id="vidTitle" style="font-weight:bold;margin-top:6px">Keyboard Cat — ORIGINAL (2007)</div><div style="background:#333;height:8px;border-radius:4px;margin:14px 8px 4px"><div id="vidBar" style="background:#f00;height:8px;border-radius:4px;width:0%"></div></div><button onclick="vidPlay(this)" style="padding:9px 26px;font-size:16px;font-weight:bold;border-radius:20px;border:none;background:#f00;color:#fff;cursor:pointer">▶ PLAY</button><div style="color:#aaa;font-size:12px;margin-top:6px">12,483,201 views · ⭐⭐⭐⭐⭐ (4,096 ratings)</div></div>'
+ +'<p><b>Up next:</b> 🎸 "Chocolate Rain" (original) · 🕺 Evolution of Dance · 👶 Charlie bit my finger · 🎹 <a href="#" onclick="rickBtn(this);return false">Totally not a rickroll (trust me)</a></p>'
+ +'<p style="font-size:13px;color:#555">Comments are a lawless frontier. The like button does not exist yet — you get 5 stars and you\'ll like it.</p>'
+ + factBox("2007",0,3) + ring("2007") +'</div>',
+
+"2012":()=>'<div class="pg" style="background:#e9ebee;font-family:\'Helvetica Neue\',Arial,sans-serif;color:#141823">'
+ +'<div style="background:#3b5998;color:#fff;padding:9px 12px;border-radius:6px;font-weight:bold;font-size:17px">friendbook <span style="font-weight:normal;font-size:12px">— 955 million friends and counting</span></div>'
+ +'<div style="background:#fff;border:1px solid #ccd;border-radius:6px;padding:11px 13px;margin-top:11px"><b>🇰🇷 PSY</b> <span style="color:#888">· 2 hrs</span><br>OPPAN GANGNAM STYLE! 🐎💃 thanks for ONE BILLION views!!<br><button onclick="likeBtn(this)" style="margin-top:7px;padding:5px 14px;border-radius:14px;border:1px solid #ccd;background:#f5f6f7;cursor:pointer">👍 Like · <span>1,000,000,000</span></button></div>'
+ +'<div style="background:#fff;border:1px solid #ccd;border-radius:6px;padding:11px 13px;margin-top:9px"><b>📸 instaDaily</b> <span style="color:#888">· 5 hrs</span><br>we got acquired by friendbook for $1,000,000,000. brunch photos are now a currency. 🥞📷<br><button onclick="likeBtn(this)" style="margin-top:7px;padding:5px 14px;border-radius:14px;border:1px solid #ccd;background:#f5f6f7;cursor:pointer">👍 Like · <span>13</span></button></div>'
+ +'<div style="background:#fff;border:1px solid #ccd;border-radius:6px;padding:11px 13px;margin-top:9px"><b>👉 The Poke Wars</b> <span style="color:#888">· ongoing</span><br>You have been poked 47 times. Poke back or perish.<br><button onclick="pokeBtn(this)" style="margin-top:7px;padding:5px 14px;border-radius:14px;border:1px solid #ccd;background:#f5f6f7;cursor:pointer">👉 Poke back</button></div>'
+ + factBox("2012",0,2) + ring("2012") +'</div>',
+
+"2020":()=>'<div class="pg" style="background:#0b0b12;color:#f2f2f7;font-family:system-ui,sans-serif">'
+ +'<div style="font-weight:bold;font-size:18px">🎵 tokfeed <span style="color:#25f4ee">For You</span></div>'
+ +'<div style="background:linear-gradient(135deg,#1b1035,#0d2b2e);border:1px solid #333;border-radius:14px;padding:14px;margin-top:11px">🕺 <b>@quarantine_dancer</b><br>day 47 of lockdown. learned this dance instead of sourdough.<br><button onclick="likeBtn(this)" style="margin-top:8px;padding:6px 15px;border-radius:16px;border:1px solid #444;background:#17171f;color:#fff;cursor:pointer">❤️ · <span>2,400,000</span></button></div>'
+ +'<div style="background:#17171f;border:1px solid #333;border-radius:14px;padding:14px;margin-top:9px">📹 <b>zoom_class_of_2020</b><br><span style="font-size:26px">🧑‍🏫 🧑‍🎓 😴 🐱 🧑‍💻 🔇</span><br>you are muted. you are ALWAYS muted.<br><button onclick="toast(\'🔇 You unmuted to say \\\'you\\\'re on mute\\\' — peak 2020.\')" style="margin-top:8px;padding:6px 15px;border-radius:16px;border:1px solid #444;background:#23232e;color:#fff;cursor:pointer">🔇 Unmute</button></div>'
+ +'<div style="background:#17171f;border:1px solid #333;border-radius:14px;padding:14px;margin-top:9px">🚀 <b>among_scholars</b><br>emergency meeting: someone vented in electrical and it wasn\'t the wifi this time.<br><button onclick="toast(\'🔴 EMERGENCY MEETING — the imposter is sus. It was always the imposter.\')" style="margin-top:8px;padding:6px 15px;border-radius:16px;border:1px solid #444;background:#7c1d1d;color:#fff;cursor:pointer">🔴 EMERGENCY MEETING</button></div>'
+ + factBox("2020",0,1) + ring("2020") +'</div>'
+};
+let vidTimer=null;
+function vidPlay(btn){ if(vidTimer){ clearInterval(vidTimer); vidTimer=null; btn.textContent="▶ PLAY"; return; } btn.textContent="⏸ PAUSE"; const frames=["🐈","🎹","🐈‍⬛","🎶","🐱","🎵","🐈","🎹✨"]; let f=0,p=0; const fr=$("#vidFrame"), bar=$("#vidBar"); vidTimer=setInterval(()=>{ fr.textContent=frames[f++%frames.length]; p+=2.5; if(bar) bar.style.width=Math.min(p,100)+"%"; beep(300+Math.random()*500,0.05,"square",0.05); if(p>=100){ clearInterval(vidTimer); vidTimer=null; btn.textContent="↻ REPLAY"; toast("📼 12,483,202 views now. You were one of them."); } },160); }
+function rickBtn(){ toast("🎵 Never gonna give you up… you have been RICKROLLED (est. 2007)"); [392,440,523,440,659].forEach((f,i)=>beep(f,0.16,"square",0.12,i*0.17)); }
+function likeBtn(b){ const s=b.querySelector("span"); s.textContent=(parseInt(s.textContent.replace(/,/g,""),10)+1).toLocaleString("en-US"); b.style.transform="scale(1.12)"; setTimeout(()=>b.style.transform="",150); beep(980,0.05,"sine",0.1); }
+function pokeBtn(b){ b.textContent="👉 Poked! (48 and counting)"; toast("👉 You poked back. The war continues."); beep(500,0.06); }
+function renderPage(y){ $("#addrBar").value=URLS[y]; if(vidTimer){ clearInterval(vidTimer); vidTimer=null; } $("#pageFrame").innerHTML=PAGES[y](); }
+$("#goBtn").addEventListener("click",()=>{ beep(700,0.05); renderPage(era); toast("🔄 Reloaded the "+era+" web. It\'s exactly as you left it."); });
+$("#homeBtn").addEventListener("click",()=>{ beep(700,0.05); renderPage(era); });
+</script>
+
+<script>
+/* ---------------- CHAT BUDDY ---------------- */
+const BUDDIES={"1995":"xX_ModEm_Mike_Xx","1999":"xX_ModEm_Mike_Xx","2003":"xX_ModEm_Mike_Xx","2007":"modem.mike","2012":"Mike M.","2020":"mike (he/him) 📱"};
+const ERA_GREET={
+"1995":["a/s/l? kidding. WELCOME to the information superhighway. my dad pays for the internet BY THE MINUTE so make it count","hi!! u are my 3rd ever IM buddy. the other two are my cousins"],
+"1999":["heyyy a/s/l?? lol jk. u got AIM?? oh wait. we ARE on aim. brb mom needs the phone","yo yo yo. my away message said 'talk 2 the hand' but 4 u i make an exception"],
+"2003":["heyyy. ur in my top 8 btw. dont make it weird","omg hi. i just changed my profile song AND my background to falling snow. rate it"],
+"2007":["yooo did u see the keyboard cat video i sent?? also subscribe to my channel i have 11 subscribers","hi hi. txting u from my sidekick. this keyboard CLACKS"],
+"2012":["heyy. did u like my status? i posted it 4 minutes ago and it only has 2 likes, is my account broken","omg hi!! just got the new iphone. sent from my iphone. this is the whole personality now"],
+"2020":["hey bestie ✨ no thoughts just vibes. u good?","hi!! sorry i left u on delivered for 3 days, i was watching a 4-hour video essay about a 10-second meme"]};
+const BOT_RULES=[
+ [/rick|astley|never gonna/i,["never gonna give u up, never gonna let u down 🎵 …wait. did i just rickroll MYSELF"]],
+ [/napster|mp3|download/i,["i've been downloading ONE song since tuesday. 94% done. if anyone picks up the phone i will simply pass away","limewire gave my family computer 40 viruses and ONE perfect mp3. worth it"]],
+ [/game|snake|play/i,["SNAKE is right there on the desktop. my high score is unbeatable (it is very beatable)","games?? in THIS economy of attention?? yes. snake. desktop. go."]],
+ [/meme|lol|funny/i,["a cat asking for a cheezburger is the pinnacle of comedy and i will not be taking questions","my favourite meme is the one where the hamster dances. thats it. thats the whole internet"]],
+ [/phone|iphone|mobile/i,["my phone has an antenna i have to pull out. PULL OUT. like a sword","texting costs 10 cents a message so this friendship is costing me a fortune"]],
+ [/school|work|homework/i,["i told my teacher the printer ate my homework. the printer is a dot matrix. it eats everything","encarta said it's fine so it's fine"]],
+ [/music|song|band/i,["i burned u a mix CD but it's just the dial-up sound 14 times. art.","my winamp playlist is 3 songs and i know all the words. it's really whip the llama's ass"]],
+ [/internet|web|online/i,["the internet is just other people's computers and broken guestbooks and i love it here","sometimes i open a website and it plays music at me and i respect the audacity"]],
+ [/hi|hey|hello|yo\b/i,["heyyy","hiii. u caught me mid-download","yo. what's good in ur timezone"]],
+ [/bye|gtg|brb/i,["brb means never in 3-5 business days. bye!!","gtg mom needs the phone BYE"]] ];
+const BOT_FALLBACK=["lol. anyway have u signed the guestbook yet. it's legally binding","brb downloading more RAM","that's SO random. tell me more but faster, the meter is running","*away message voice* i am not here right now. i am simply vibing in another window","did u try turning the decade off and on again? the Start menu has eras. USE THE ERAS"];
+let chatStarted=false, botBusy=false;
+function setBuddy(y){ $("#buddyName").textContent=BUDDIES[y]; }
+function esc(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function chatAdd(cls,who,text){ const log=$("#chatLog"); const d=document.createElement("div"); d.className=cls; d.innerHTML="<b>"+esc(who)+":</b> <span class='bub'>"+esc(text)+"</span>"; log.appendChild(d); log.scrollTop=log.scrollHeight; }
+function chatSys(t){ const log=$("#chatLog"); const d=document.createElement("div"); d.className="sys"; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight; }
+function botSay(text,sys){ if(sys) chatSys("— "+BUDDIES[era]+" has entered the "+era+" chat —"); chatAdd("bot",BUDDIES[era],text); beep(1150,0.06,"sine",0.1); beep(1560,0.07,"sine",0.1,0.07); }
+function startChat(){ chatStarted=true; setBuddy(era); chatSys("📟 Connected via 56k modem. Standard messaging rates (and parental suspicion) apply."); setTimeout(()=>botSay(pick(ERA_GREET[era])),500); }
+function botReply(userText){ if(botBusy) return; botBusy=true; const tr=$("#typingRow"); tr.textContent=BUDDIES[era]+" is typing…"; let reply=null; for(const [re,arr] of BOT_RULES){ if(re.test(userText)){ reply=pick(arr); break; } } if(!reply) reply=pick(BOT_FALLBACK);
+ setTimeout(()=>{ tr.textContent=""; botBusy=false; botSay(reply); },900+Math.random()*900); }
+function sendChat(){ const inp=$("#chatInput"); const v=inp.value.trim(); if(!v) return; inp.value=""; chatAdd("me","You",v); beep(880,0.05,"sine",0.09); botReply(v); }
+$("#chatSend").addEventListener("click",sendChat);
+$("#chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); });
+$("#nudgeBtn").addEventListener("click",()=>{ const w=$("#winChat"); w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake"); noiseBurst(0.25,0.16); chatSys("⚡ You sent a nudge!"); setTimeout(()=>botSay(pick(["HEY. rude. effective, but rude.","⚡⚡⚡ my whole WINDOW shook. this is the future of communication","a nudge?? in this decade?? iconic behaviour tbh"])),700); });
+
+/* ---------------- GUESTBOOK ---------------- */
+const GB_SEED=[
+ ["web_surfer_95","GREAT page!! how did u make the counter go up?? asking for my own page","Dec 1995"],
+ ["DrAgOnKiD99","dragon lair sent me. 10/10 would guestbook again 🐉","Jun 1999"],
+ ["Sk8rBoi88","signing every guestbook on the webring until someone stops me","Nov 2003"],
+ ["keyboardcat_fan","play me off, guestbook cat 🎹🐈","May 2007"],
+ ["instaDaily","this guestbook is so retro it\'s basically a filter now","Sep 2012"],
+ ["sus_astronaut","the guestbook was the imposter all along 📮","Oct 2020"]];
+let gbEntries=[]; try{ gbEntries=JSON.parse(localStorage.getItem("nos_guestbook")||"null")||GB_SEED.slice(); }catch(e){ gbEntries=GB_SEED.slice(); }
+function renderGB(){ const g=$("#gbList"); g.innerHTML=gbEntries.map(e=>'<div class="gbEntry"><b>'+esc(e[0])+'</b> <span class="when">· '+esc(e[2])+'</span><br>'+esc(e[1])+'</div>').join(""); g.scrollTop=g.scrollHeight; }
+$("#gbForm").addEventListener("submit",e=>{ e.preventDefault(); const n=$("#gbName").value.trim()||"anonymous_surfer"; const m=$("#gbMsg").value.trim(); if(!m){ toast("✍️ Write something first — future historians are watching."); return; } const when=new Date().toLocaleDateString(undefined,{month:"short",year:"numeric"}); gbEntries.push([n,m,when]); try{ localStorage.setItem("nos_guestbook",JSON.stringify(gbEntries)); }catch(err){} $("#gbMsg").value=""; renderGB(); beep(660,0.06); beep(990,0.08,"square",0.12,0.07); toast("📖 Signed! Your words are now part of internet history."); });
+renderGB();
+
+/* ---------------- TUNEAMP PLAYER (WebAudio chiptunes) ---------------- */
+const N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,E3:164.81,G3:196,A3:220,B3:246.94,C3:130.81,F3:174.61,D3:146.83,E2:82.41,A2:110,G2:98,C2:65.41};
+const TRACKS=[
+ {name:"Dial-Up Dreams",mel:"E4 G4 A4 G4 E4 D4 E4 G4 A4 C5 A4 G4 E4 D4 C4 D4 E4 - E4 G4 A4 G4 E4 D4 E4 G4 A4 C5 D5 C5 A4 G4 A4 -",bass:"E2 - A2 - E2 - A2 - C3 - A2 - E2 - B3 - E2 - A2 - E2 - A2 - C3 - D3 - E2 - - -"},
+ {name:"MIDI Meadow (GM #047)",mel:"C4 E4 G4 C5 G4 E4 D4 F4 A4 G4 E4 D4 C4 E4 G4 E4 D4 - C4 - C4 E4 G4 C5 G4 E4 D4 F4 A4 G4 F4 E4 D4 C4 - - -",bass:"C2 - G2 - C2 - G2 - F3 - C3 - G2 - C2 - G2 - C2 - G2 - F3 - G2 - C2 - - -"},
+ {name:"Hamster Dance (tribute)",mel:"A4 A4 C5 D5 E5 D5 C5 A4 A4 A4 C5 D5 E5 G5 E5 - A4 A4 C5 D5 E5 D5 C5 D5 E5 D5 C5 A4 G4 A4 - - -",bass:"A2 - A2 - A2 - A2 - F3 - G3 - A2 - A2 - A2 - A2 - A2 - F3 - G3 - A2 - - -"},
+ {name:"Modem Jazz Café",mel:"E4 - G4 B4 - A4 G4 E4 - D4 E4 G4 - - - - A4 - C5 A4 - G4 E4 D4 - E4 - - - - - - -",bass:"E2 - - - A2 - - - E2 - - - B3 - - - A2 - - - G2 - - - E2 - - - - - - -"},
+ {name:"Rickroll (8-bit, sorry)",mel:"G4 A4 C5 A4 E5 - D5 - G4 A4 C5 A4 D5 - C5 - G4 A4 C5 A4 C5 D5 B4 G4 A4 - - - - - - - -",bass:"C2 - - - F3 - - - C2 - - - G2 - - - C2 - - - F3 - G2 - C2 - - - - - - -"}];
+let plIdx=0, plPlaying=false, plStep=0, plTimer=null, plStart=0, analyser=null;
+function renderPlist(){ $("#plist").innerHTML=TRACKS.map((t,i)=>'<div class="'+(i===plIdx?"cur":"")+'" data-i="'+i+'">🎵 '+esc(t.name)+'</div>').join(""); $$("#plist div").forEach(d=>d.onclick=()=>{ plIdx=parseInt(d.dataset.i,10); plStep=0; renderPlist(); updateLCD(); if(plPlaying) restartTrackClock(); }); }
+function updateLCD(){ $("#lcdTrack").textContent="♪ "+TRACKS[plIdx].name; }
+function noteFreq(tok){ return N[tok]||0; }
+function scheduleStep(){ const c=actx; if(!c||!plPlaying) return; const tr=TRACKS[plIdx]; const mel=tr.mel.split(" "), bass=tr.bass.split(" "); const len=Math.max(mel.length,bass.length); const s=plStep%len; const t=c.currentTime+0.03;
+ const mk=(freq,type,vol,dur)=>{ if(!freq) return; const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur); o.connect(g); if(analyser){ g.connect(analyser); } g.connect(master); o.start(t); o.stop(t+dur+0.02); };
+ mk(noteFreq(mel[s]),"square",0.11,0.16); mk(noteFreq(bass[s]),"triangle",0.14,0.2);
+ $("#lcdTime").textContent="WebAudio chiptune engine · step "+(s+1)+"/"+len+" · "+TRACKS[plIdx].name;
+ plStep++; }
+function restartTrackClock(){ if(plTimer) clearInterval(plTimer); plTimer=setInterval(scheduleStep,150); }
+function playTrack(){ const c=ac(); if(!c) return; if(!analyser){ analyser=c.createAnalyser(); analyser.fftSize=64; } plPlaying=true; $("#playBtn").textContent="⏸"; renderPlist(); updateLCD(); restartTrackClock(); drawViz(); }
+function pauseTrack(){ plPlaying=false; $("#playBtn").textContent="▶️"; if(plTimer) clearInterval(plTimer); }
+function stopTrack(){ pauseTrack(); plStep=0; }
+$("#playBtn").addEventListener("click",()=>{ plPlaying?pauseTrack():playTrack(); });
+$("#stopBtn").addEventListener("click",stopTrack);
+$("#nextBtn").addEventListener("click",()=>{ plIdx=(plIdx+1)%TRACKS.length; plStep=0; renderPlist(); updateLCD(); beep(760,0.05); });
+$("#prevBtn").addEventListener("click",()=>{ plIdx=(plIdx+TRACKS.length-1)%TRACKS.length; plStep=0; renderPlist(); updateLCD(); beep(640,0.05); });
+function drawVizIdle(){ const cv=$("#viz"), x=cv.getContext("2d"); x.fillStyle="#0a140a"; x.fillRect(0,0,cv.width,cv.height); x.fillStyle="#2ea043"; x.font="11px 'Courier New'"; x.fillText("TuneAmp ready — press ▶",10,30); }
+function drawViz(){ const cv=$("#viz"), x=cv.getContext("2d"); if(!cv.isConnected) return; (function loop(){ if(!plPlaying){ drawVizIdle(); return; } requestAnimationFrame(loop); const data=new Uint8Array(analyser?analyser.frequencyBinCount:32); if(analyser) analyser.getByteFrequencyData(data); x.fillStyle="#0a140a"; x.fillRect(0,0,cv.width,cv.height); const bars=24, bw=cv.width/bars; for(let i=0;i<bars;i++){ const v=(data[Math.floor(i*data.length/bars)]||0)/255; const h=Math.max(3,v*cv.height); x.fillStyle=v>0.75?"#ff5555":v>0.45?"#ffd94a":"#39ff6a"; x.fillRect(i*bw+1,cv.height-h,bw-2,h); } })(); }
+renderPlist(); updateLCD();
+
+/* ---------------- SNAKE ---------------- */
+const SC=12, CELL=24; let snTimer=null, snSnake=null, snDir=null, snNext=null, snFood=null, snScore=0, snBest=0;
+try{ snBest=parseInt(localStorage.getItem("nos_snake_best")||"0",10)||0; }catch(e){}
+$("#snBest").textContent=snBest;
+const sctx=$("#snakeCv").getContext("2d");
+function snDraw(){ sctx.fillStyle="#9db56a"; sctx.fillRect(0,0,288,288); sctx.strokeStyle="rgba(68,85,34,.25)"; for(let i=0;i<=SC;i++){ sctx.beginPath(); sctx.moveTo(i*CELL,0); sctx.lineTo(i*CELL,288); sctx.stroke(); sctx.beginPath(); sctx.moveTo(0,i*CELL); sctx.lineTo(288,i*CELL); sctx.stroke(); }
+ if(snFood){ sctx.font="19px serif"; sctx.fillText("🍎",snFood.x*CELL+2,snFood.y*CELL+19); }
+ if(snSnake) snSnake.forEach((p,i)=>{ sctx.fillStyle=i===0?"#1d3d1d":"#2e5d2e"; sctx.fillRect(p.x*CELL+2,p.y*CELL+2,CELL-4,CELL-4); if(i===0){ sctx.fillStyle="#eaffea"; sctx.fillRect(p.x*CELL+7,p.y*CELL+7,4,4); sctx.fillRect(p.x*CELL+14,p.y*CELL+7,4,4); } });
+}
+function snPlaceFood(){ while(true){ const f={x:Math.floor(Math.random()*SC),y:Math.floor(Math.random()*SC)}; if(!snSnake.some(p=>p.x===f.x&&p.y===f.y)){ snFood=f; return; } } }
+function snStep(){ snDir=snNext; const head={x:snSnake[0].x+snDir.x,y:snSnake[0].y+snDir.y};
+ if(head.x<0||head.y<0||head.x>=SC||head.y>=SC||snSnake.some(p=>p.x===head.x&&p.y===head.y)){ gameOverSnake(); return; }
+ snSnake.unshift(head);
+ if(snFood&&head.x===snFood.x&&head.y===snFood.y){ snScore+=10; $("#snScore").textContent=snScore; beep(1200,0.05,"square",0.12); snPlaceFood(); } else snSnake.pop();
+ snDraw(); }
+function gameOverSnake(){ stopSnake(); beep(220,0.25,"sawtooth",0.14); if(snScore>snBest){ snBest=snScore; $("#snBest").textContent=snBest; try{ localStorage.setItem("nos_snake_best",String(snBest)); }catch(e){} toast("🐍 NEW BEST: "+snBest+"! Pics or it didn't happen — screenshot it."); } else toast("🐍 Game over — score "+snScore+". The snake believes in you."); $("#snakeStart").textContent="↻ PLAY AGAIN"; }
+function stopSnake(){ if(snTimer){ clearInterval(snTimer); snTimer=null; } }
+function startSnake(){ stopSnake(); snSnake=[{x:6,y:6},{x:5,y:6},{x:4,y:6}]; snDir={x:1,y:0}; snNext={x:1,y:0}; snScore=0; $("#snScore").textContent="0"; snPlaceFood(); snDraw(); snTimer=setInterval(snStep,130); $("#snakeStart").textContent="⏸ RUNNING… (tap to stop)"; beep(880,0.06); }
+$("#snakeStart").addEventListener("click",()=>{ if(snTimer){ stopSnake(); $("#snakeStart").textContent="▶ START GAME"; } else startSnake(); });
+function snSetDir(x,y){ if(!snTimer) return; if(snDir.x===-x&&snDir.y===-y) return; snNext={x,y}; }
+document.addEventListener("keydown",e=>{ if(!$("#winSnake").classList.contains("open")) return; const k=e.key.toLowerCase(); if(k==="arrowup"||k==="w"){ snSetDir(0,-1); e.preventDefault(); } else if(k==="arrowdown"||k==="s"){ snSetDir(0,1); e.preventDefault(); } else if(k==="arrowleft"||k==="a"){ snSetDir(-1,0); e.preventDefault(); } else if(k==="arrowright"||k==="d"){ snSetDir(1,0); e.preventDefault(); } });
+$$("#dpad button").forEach(b=>b.addEventListener("pointerdown",e=>{ e.preventDefault(); const d=b.dataset.dir; if(d==="up") snSetDir(0,-1); if(d==="down") snSetDir(0,1); if(d==="left") snSetDir(-1,0); if(d==="right") snSetDir(1,0); }));
+snDraw();
+
+/* ---------------- INIT ---------------- */
+buildEraGrid(); renderPage(era); renderFacts(); setBuddy(era);
+const _stage=new URLSearchParams(location.search).get("stage");
+if(_stage==="desktop"||_stage==="cover"){ $("#boot").style.display="none"; $("#desktop").style.display="block";
+  if(_stage==="cover"){ setEra("1999"); const bw=$("#winBrowser"); bw.style.left="36px"; bw.style.top="30px"; bw.style.width="660px"; openWin("winBrowser"); const pw=$("#winPlayer"); pw.style.left="742px"; pw.style.top="330px"; openWin("winPlayer"); }
+  else { openWin("winBrowser"); openWin("winPlayer"); openWin("winChat"); } }
+</script>
+</body>
+</html>
